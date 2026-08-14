@@ -1,0 +1,6 @@
+node_modules/
+.env
+shimehub.db
+shimehub.db-journal
+shimehub.db-wal
+shimehub.db-shm
