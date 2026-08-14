@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" x-data="adminApp()" x-init="init()">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Shimehub</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{emerald:{DEFAULT:'#0F5132',deep:'#0A3B24'},gold:{DEFAULT:'#D4AF37',dark:'#A8862A'},ivory:'#FCFBF7',burgundy:{DEFAULT:'#7B1E3A'}},fontFamily:{serif:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<style>body{font-family:'Jost',sans-serif;background:#FCFBF7;} .font-serif{font-family:'Playfair Display',serif;} [x-cloak]{display:none!important;} .tab-active{background:#0F5132;color:#FCFBF7;}</style>
+</head>
+<body class="text-charcoal" x-cloak>
+
+<!-- Login gate -->
+<template x-if="!authed">
+  <div class="min-h-screen flex items-center justify-center px-6">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-gold/20 p-8">
+      <div class="flex items-center gap-2 justify-center mb-6">
+        <img src="assets/favicon.svg" class="w-8 h-8"><span class="font-serif text-xl font-bold text-emerald-deep">Shimehub Admin</span>
+      </div>
+      <form @submit.prevent="login()" class="space-y-4">
+        <input required x-model="loginForm.email" type="email" placeholder="Admin email" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+        <input required x-model="loginForm.password" type="password" placeholder="Password" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+        <p x-show="loginError" x-text="loginError" class="text-red-700 text-sm"></p>
+        <button class="w-full bg-emerald text-ivory font-semibold py-3 rounded-full hover:bg-emerald-deep">Log in</button>
+      </form>
+      <p class="text-xs text-charcoal/40 mt-6 text-center">Default demo admin: admin@shimehub.et / shime2026admin — change this immediately in production.</p>
+    </div>
+  </div>
+</template>
+
+<!-- Admin dashboard -->
+<template x-if="authed">
+<div>
+  <header class="bg-emerald-deep text-ivory">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <span class="font-serif text-lg font-bold">Shimehub Admin</span>
+      <button @click="logout()" class="bg-ivory/10 hover:bg-ivory/20 px-4 py-2 rounded-full text-sm">Log out</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <div class="flex gap-2 mb-8 flex-wrap">
+      <button @click="tab='overview'" :class="tab==='overview' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Overview</button>
+      <button @click="tab='users'" :class="tab==='users' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Users</button>
+      <button @click="tab='payments'" :class="tab==='payments' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payments</button>
+      <button @click="tab='settings'" :class="tab==='settings' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payment Settings</button>
+    </div>
+
+    <!-- Overview -->
+    <section x-show="tab==='overview'" class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Couples</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.totalUsers ?? '—'"></p></div>
+      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Active Subscriptions</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.activeSubs ?? '—'"></p></div>
+      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Revenue (ETB)</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="(stats.revenue ?? 0).toLocaleString()"></p></div>
+      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Total RSVPs</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
+    </section>
+
+    <!-- Users -->
+    <section x-show="tab==='users'" class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Plan</th><th class="p-3">Status</th><th class="p-3">Joined</th></tr></thead>
+        <tbody>
+          <template x-for="u in users" :key="u.id">
+            <tr class="border-t border-gold/10">
+              <td class="p-3" x-text="u.email"></td>
+              <td class="p-3" x-text="u.full_name"></td>
+              <td class="p-3"><a :href="'/w/'+u.site_slug" target="_blank" class="text-emerald underline" x-text="u.site_slug"></a></td>
+              <td class="p-3" x-text="u.plan || '—'"></td>
+              <td class="p-3"><span :class="u.plan_status==='active' ? 'text-emerald' : 'text-charcoal/50'" x-text="u.plan_status"></span></td>
+              <td class="p-3 text-charcoal/50" x-text="new Date(u.created_at).toLocaleDateString()"></td>
+            </tr>
+          </template>
+          <tr x-show="users.length===0"><td colspan="6" class="p-6 text-center text-charcoal/40">No couples yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Payments -->
+    <section x-show="tab==='payments'" class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Ref</th><th class="p-3">Date</th></tr></thead>
+        <tbody>
+          <template x-for="p in payments" :key="p.id">
+            <tr class="border-t border-gold/10">
+              <td class="p-3" x-text="p.email"></td>
+              <td class="p-3" x-text="p.plan"></td>
+              <td class="p-3" x-text="p.amount.toLocaleString() + ' ETB'"></td>
+              <td class="p-3"><span :class="p.status==='success' ? 'text-emerald' : (p.status==='failed' ? 'text-burgundy' : 'text-gold-dark')" x-text="p.status"></span></td>
+              <td class="p-3 text-xs text-charcoal/40" x-text="p.tx_ref"></td>
+              <td class="p-3 text-charcoal/50" x-text="new Date(p.created_at).toLocaleDateString()"></td>
+            </tr>
+          </template>
+          <tr x-show="payments.length===0"><td colspan="6" class="p-6 text-center text-charcoal/40">No payments yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Payment settings -->
+    <section x-show="tab==='settings'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-xl">
+      <h2 class="font-serif text-xl font-bold text-emerald-deep mb-2">Chapa payment settings</h2>
+      <p class="text-sm text-charcoal/60 mb-4">
+        Enter your Chapa <strong>secret key</strong> (from your Chapa merchant dashboard). It is stored securely on the
+        server and used to create and verify checkouts — it is never exposed to the browser.
+      </p>
+      <p class="text-sm mb-4" x-show="settings.chapaSecretKeySet">
+        Current key: <code class="bg-emerald/5 px-2 py-1 rounded" x-text="settings.chapaSecretKeyPreview"></code>
+      </p>
+      <p class="text-sm text-gold-dark mb-4" x-show="!settings.chapaSecretKeySet">No Chapa secret key configured yet — subscription checkout will not work until you add one.</p>
+      <form @submit.prevent="saveKey()" class="space-y-3">
+        <input x-model="newKey" type="text" placeholder="CHASECK_TEST-xxxxxxxxxxxx or CHASECK-xxxxxxxxxxxx" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 font-mono text-sm">
+        <button class="bg-emerald text-ivory font-semibold px-6 py-2.5 rounded-full hover:bg-emerald-deep">Save key</button>
+        <span x-show="keySaved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+      </form>
+    </section>
+  </main>
+</div>
+</template>
+
+<script>
+function adminApp(){
+  return {
+    authed: false, tab: 'overview', loginForm: {email:'',password:''}, loginError: '',
+    stats: {}, users: [], payments: [], settings: {}, newKey: '', keySaved: false,
+
+    async init(){
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user.role === 'admin') { this.authed = true; this.loadAll(); }
+      }
+    },
+    async login(){
+      this.loginError = '';
+      try {
+        const res = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(this.loginForm) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed.');
+        if (data.user.role !== 'admin') throw new Error('This account is not a platform admin.');
+        this.authed = true; this.loadAll();
+      } catch(e){ this.loginError = e.message; }
+    },
+    async logout(){ await fetch('/api/auth/logout', {method:'POST'}); this.authed = false; },
+
+    async loadAll(){
+      const [statsR, usersR, paymentsR, settingsR] = await Promise.all([
+        fetch('/api/admin/stats'), fetch('/api/admin/users'), fetch('/api/admin/payments'), fetch('/api/admin/settings'),
+      ]);
+      this.stats = await statsR.json();
+      this.users = (await usersR.json()).users;
+      this.payments = (await paymentsR.json()).payments;
+      this.settings = await settingsR.json();
+    },
+    async saveKey(){
+      if (!this.newKey.trim()) return;
+      const res = await fetch('/api/admin/settings/chapa-key', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({secretKey:this.newKey}) });
+      if (res.ok) { this.keySaved = true; this.newKey=''; setTimeout(()=>this.keySaved=false, 2000); this.loadAll(); }
+    },
+  }
+}
+</script>
+</body>
+</html>

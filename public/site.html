@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" x-data="weddingSite()" x-init="init()" :lang="lang">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Wedding | Shimehub</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,500&family=Noto+Serif+Ethiopic:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { emerald:{DEFAULT:'#0F5132',deep:'#0A3B24',light:'#1B7A4D'}, gold:{DEFAULT:'#D4AF37',light:'#E8CD6C',dark:'#A8862A'}, ivory:'#FCFBF7', burgundy:{DEFAULT:'#7B1E3A',light:'#9C2E4C'}, charcoal:'#1A1A1A' },
+  fontFamily: { serif:['"Playfair Display"','serif'], amharic:['"Noto Serif Ethiopic"','serif'], sans:['"Jost"','sans-serif'] }
+}}}
+</script>
+<style>
+  html{scroll-behavior:smooth;} body{background:#FCFBF7;font-family:'Jost',sans-serif;}
+  [x-cloak]{display:none!important;}
+  .font-serif{font-family:'Playfair Display',serif;} [lang="am"] .font-serif, .amh{font-family:'Noto Serif Ethiopic',serif;}
+  .habesha-strip{height:10px;background:repeating-linear-gradient(90deg,#0F5132 0 24px,#D4AF37 24px 48px,#7B1E3A 48px 72px);}
+  .text-gradient-gold{background:linear-gradient(120deg,#A8862A,#F1DC8B 40%,#D4AF37 60%,#A8862A);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp 1s ease both;}
+  .glass{background:rgba(252,251,247,0.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+</style>
+</head>
+<body class="text-charcoal" x-cloak>
+<div class="habesha-strip"></div>
+
+<template x-if="loadError">
+  <div class="min-h-screen flex items-center justify-center px-6 text-center">
+    <div>
+      <h1 class="font-serif text-3xl font-bold text-emerald-deep mb-3">This site isn't available</h1>
+      <p class="text-charcoal/60" x-text="loadError"></p>
+    </div>
+  </div>
+</template>
+
+<template x-if="!loadError">
+<div>
+  <!-- Nav -->
+  <header class="sticky top-0 z-40 glass border-b border-gold/20">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <span class="font-serif text-lg font-bold text-emerald-deep" x-text="content.couple_names"></span>
+      <div class="flex items-center gap-4">
+        <nav class="hidden md:flex gap-6 text-sm font-medium text-charcoal/70">
+          <a href="#story" class="hover:text-emerald" x-text="t('story')"></a>
+          <a href="#schedule" class="hover:text-emerald" x-text="t('schedule')"></a>
+          <a href="#gallery" class="hover:text-emerald" x-text="t('gallery')"></a>
+          <a href="#rsvp" class="hover:text-emerald" x-text="t('rsvp')"></a>
+        </nav>
+        <button @click="lang = lang==='en' ? 'am' : 'en'" class="text-xs font-semibold border border-emerald/30 rounded-full px-3 py-1.5 hover:bg-emerald/5">
+          <span x-text="lang==='en' ? 'አማርኛ' : 'English'"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative min-h-[80vh] flex items-center justify-center text-center px-6 overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="">
+    <div class="absolute inset-0 bg-emerald-deep/60"></div>
+    <div class="relative z-10 fade-up">
+      <p class="text-gold tracking-[.35em] text-xs md:text-sm font-semibold mb-4" x-text="t('weAreGettingMarried')"></p>
+      <h1 class="font-serif text-5xl md:text-7xl font-bold text-ivory" x-text="content.couple_names"></h1>
+      <p class="mt-4 text-ivory/90" x-text="content.venue"></p>
+      <p class="mt-1 text-ivory/70 text-sm" x-text="formattedDate"></p>
+
+      <div class="mt-10 flex justify-center gap-4 md:gap-8" x-show="countdown">
+        <template x-for="unit in ['days','hours','minutes','seconds']" :key="unit">
+          <div class="bg-ivory/10 border border-gold/30 rounded-2xl px-4 py-3 min-w-[70px]">
+            <p class="font-serif text-2xl md:text-3xl font-bold text-gold" x-text="countdown?.[unit] ?? '--'"></p>
+            <p class="text-[10px] tracking-widest text-ivory/70 uppercase" x-text="t(unit)"></p>
+          </div>
+        </template>
+      </div>
+      <a href="#rsvp" class="mt-10 inline-block bg-gold text-emerald-deep font-semibold px-8 py-3 rounded-full hover:bg-gold-light transition" x-text="t('rsvpNow')"></a>
+    </div>
+  </section>
+
+  <!-- Welcome -->
+  <section class="max-w-3xl mx-auto px-6 py-16 text-center">
+    <p class="text-gold-dark tracking-[.3em] text-xs font-semibold mb-4" x-text="t('welcome')"></p>
+    <p class="font-serif text-2xl md:text-3xl text-emerald-deep leading-relaxed" x-text="content.welcome_message"></p>
+  </section>
+
+  <!-- Story -->
+  <section id="story" class="bg-emerald-deep text-ivory py-20 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="font-serif text-3xl font-bold text-center mb-14" x-text="t('ourStory')"></h2>
+      <div class="space-y-10">
+        <template x-for="(s,i) in storyItems" :key="i">
+          <div class="flex gap-6 items-start">
+            <div class="w-3 h-3 rounded-full bg-gold mt-2 flex-shrink-0"></div>
+            <div><h3 class="font-serif text-xl font-semibold text-gold" x-text="s.title[lang]"></h3><p class="text-ivory/70 mt-1" x-text="s.text[lang]"></p></div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schedule -->
+  <section id="schedule" class="py-20 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="font-serif text-3xl font-bold text-emerald-deep text-center mb-14" x-text="t('schedule')"></h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <template x-for="(ev,i) in scheduleItems" :key="i">
+          <div class="bg-white border border-gold/20 rounded-2xl p-6 text-center shadow-sm">
+            <i :class="ev.icon" class="text-2xl text-gold mb-3"></i>
+            <h3 class="font-serif font-semibold text-emerald-deep" x-text="ev.title[lang]"></h3>
+            <p class="text-sm text-charcoal/60 mt-1" x-text="ev.time"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="bg-ivory py-20 px-6 border-t border-gold/10">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="font-serif text-3xl font-bold text-emerald-deep text-center mb-14" x-text="t('gallery')"></h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <template x-for="(g,i) in galleryImages" :key="i">
+          <img :src="g" class="w-full h-40 md:h-52 object-cover rounded-xl">
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section id="rsvp" class="py-20 px-6">
+    <div class="max-w-lg mx-auto">
+      <h2 class="font-serif text-3xl font-bold text-emerald-deep text-center mb-3" x-text="t('rsvp')"></h2>
+      <p class="text-center text-charcoal/60 mb-10" x-text="t('rsvpSub')"></p>
+
+      <template x-if="!rsvpSent">
+        <form @submit.prevent="submitRsvp()" class="bg-white border border-gold/20 rounded-2xl p-6 space-y-4 shadow-sm">
+          <input required x-model="rsvpForm.name" :placeholder="t('yourName')" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+          <input x-model="rsvpForm.email" type="email" :placeholder="t('email')" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+          <input x-model="rsvpForm.phone" :placeholder="t('phone')" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+          <div class="flex gap-3">
+            <button type="button" @click="rsvpForm.attending='yes'" :class="rsvpForm.attending==='yes' ? 'bg-emerald text-ivory' : 'bg-white text-emerald border border-emerald/30'" class="flex-1 rounded-xl py-2.5 font-semibold" x-text="t('joyfullyAccept')"></button>
+            <button type="button" @click="rsvpForm.attending='no'" :class="rsvpForm.attending==='no' ? 'bg-burgundy text-ivory' : 'bg-white text-burgundy border border-burgundy/30'" class="flex-1 rounded-xl py-2.5 font-semibold" x-text="t('regretfullyDecline')"></button>
+          </div>
+          <input x-show="rsvpForm.attending==='yes'" type="number" min="1" x-model="rsvpForm.guestCount" :placeholder="t('numGuests')" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+          <textarea x-model="rsvpForm.message" rows="3" :placeholder="t('messageOptional')" class="w-full border border-gold/30 rounded-xl px-4 py-2.5"></textarea>
+          <p x-show="rsvpError" x-text="rsvpError" class="text-red-700 text-sm"></p>
+          <button :disabled="!rsvpForm.attending" type="submit" class="w-full bg-emerald text-ivory font-semibold py-3 rounded-full hover:bg-emerald-deep disabled:opacity-50" x-text="t('submit')"></button>
+        </form>
+      </template>
+      <template x-if="rsvpSent">
+        <div class="text-center bg-emerald/10 border border-emerald/30 rounded-2xl p-8">
+          <i class="fa-solid fa-heart text-3xl text-burgundy mb-3"></i>
+          <p class="font-serif text-xl text-emerald-deep" x-text="t('thankYou')"></p>
+        </div>
+      </template>
+    </div>
+  </section>
+
+  <!-- Guest book -->
+  <section class="bg-emerald-deep/5 py-20 px-6">
+    <div class="max-w-2xl mx-auto">
+      <h2 class="font-serif text-3xl font-bold text-emerald-deep text-center mb-10" x-text="t('guestBook')"></h2>
+      <form @submit.prevent="submitGuestbook()" class="flex flex-col md:flex-row gap-3 mb-10">
+        <input required x-model="gbForm.name" :placeholder="t('yourName')" class="flex-1 border border-gold/30 rounded-xl px-4 py-2.5">
+        <input required x-model="gbForm.message" :placeholder="t('leaveMessage')" class="flex-[2] border border-gold/30 rounded-xl px-4 py-2.5">
+        <button type="submit" class="bg-gold text-emerald-deep font-semibold px-6 py-2.5 rounded-xl hover:bg-gold-light" x-text="t('post')"></button>
+      </form>
+      <div class="space-y-3">
+        <template x-for="m in guestMessages" :key="m.id">
+          <div class="bg-white rounded-xl p-4 border border-gold/10">
+            <p class="font-semibold text-emerald-deep" x-text="m.name"></p>
+            <p class="text-sm text-charcoal/70" x-text="m.message"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-emerald-deep text-ivory/60 text-center py-10 text-sm">
+    <p><span x-text="content.couple_names"></span> · <span x-text="formattedDate"></span></p>
+    <p class="mt-2 text-xs">Built with <a href="/" class="underline">Shimehub</a></p>
+  </footer>
+</div>
+</template>
+
+<script>
+function weddingSite(){
+  return {
+    slug: location.pathname.split('/').filter(Boolean)[1] || new URLSearchParams(location.search).get('u'),
+    lang: localStorage.getItem('shimehub_lang') || 'en',
+    content: {}, loadError: '', countdown: null, timer: null,
+    rsvpForm: { name:'', email:'', phone:'', attending:'', guestCount:1, message:'' }, rsvpSent:false, rsvpError:'',
+    gbForm: { name:'', message:'' }, guestMessages: [],
+
+    storyItems: [
+      { title:{en:'How we met', am:'እንዴት እንደተገናኘን'}, text:{en:'Our story began with a chance meeting and a lot of laughter.', am:'ታሪካችን የጀመረው በአጋጣሚ በተፈጠረ ስብሰባ ነው።'} },
+      { title:{en:'The proposal', am:'ጥያቄው'}, text:{en:'A sunset, two families, and a yes that changed everything.', am:'ፀሐይ ስትጠልቅ፣ ሁለት ቤተሰቦች፣ እና ሁሉንም የቀየረ አዎ።'} },
+      { title:{en:'Forever begins', am:'ለዘላለም ይጀምራል'}, text:{en:'Now we invite you to celebrate the next chapter with us.', am:'አሁን ቀጣዩን ምዕራፍ አብረን እንድናከብር እንጋብዛችኋለን።'} },
+    ],
+    scheduleItems: [
+      { title:{en:'Church Ceremony', am:'የቤተክርስቲያን ስነ ስርዓት'}, time:'9:00 AM', icon:'fa-solid fa-church' },
+      { title:{en:'Reception', am:'የአቀባበል ስነ ስርዓት'}, time:'4:00 PM', icon:'fa-solid fa-glass-cheers' },
+      { title:{en:'After Party', am:'ድህረ ግብዣ'}, time:'9:00 PM', icon:'fa-solid fa-music' },
+    ],
+    galleryImages: [
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=600&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=600&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=600&auto=format&fit=crop',
+    ],
+
+    dict: {
+      story:{en:'Our Story',am:'ታሪካችን'}, schedule:{en:'Schedule',am:'መርሃግብር'}, gallery:{en:'Gallery',am:'ፎቶዎች'}, rsvp:{en:'RSVP',am:'ማረጋገጫ'},
+      weAreGettingMarried:{en:'WE ARE GETTING MARRIED',am:'እንድናገባ ነው'}, rsvpNow:{en:'RSVP Now',am:'አሁን ያረጋግጡ'},
+      welcome:{en:'A WARM WELCOME',am:'እንኳን ደህና መጡ'}, ourStory:{en:'Our Story',am:'ታሪካችን'},
+      rsvpSub:{en:'Kindly respond by the date on your invitation.',am:'እባክዎ በግብዣዎ ላይ ባለው ቀን ምላሽ ይስጡ።'},
+      yourName:{en:'Your name',am:'ስምዎ'}, email:{en:'Email',am:'ኢሜይል'}, phone:{en:'Phone',am:'ስልክ'},
+      joyfullyAccept:{en:'Joyfully Accept',am:'በደስታ እቀበላለሁ'}, regretfullyDecline:{en:'Regretfully Decline',am:'በአዝኖት አልችልም'},
+      numGuests:{en:'Number of guests',am:'የእንግዶች ብዛት'}, messageOptional:{en:'Message (optional)',am:'መልእክት (አማራጭ)'},
+      submit:{en:'Submit RSVP',am:'ላክ'}, thankYou:{en:'Thank you! Your RSVP has been received.',am:'እናመሰግናለን! ማረጋገጫዎ ደርሶናል።'},
+      guestBook:{en:'Guest Book',am:'የእንግዶች መጽሐፍ'}, leaveMessage:{en:'Leave a message',am:'መልእክት ይተዉ'}, post:{en:'Post',am:'ላክ'},
+      days:{en:'Days',am:'ቀናት'}, hours:{en:'Hours',am:'ሰዓታት'}, minutes:{en:'Minutes',am:'ደቂቃዎች'}, seconds:{en:'Seconds',am:'ሰከንዶች'},
+    },
+    t(key){ return this.dict[key] ? this.dict[key][this.lang] : key; },
+
+    get formattedDate(){
+      if (!this.content.wedding_date) return '';
+      try { return new Date(this.content.wedding_date).toLocaleDateString(this.lang==='am' ? 'am-ET' : 'en-US', { year:'numeric', month:'long', day:'numeric' }); }
+      catch(e){ return this.content.wedding_date; }
+    },
+
+    async init(){
+      this.$watch('lang', v => localStorage.setItem('shimehub_lang', v));
+      if (!this.slug) { this.loadError = 'No wedding site was specified.'; return; }
+      try {
+        const res = await fetch(`/api/site/public/${this.slug}`);
+        const data = await res.json();
+        if (!res.ok) { this.loadError = data.error || 'This site is unavailable.'; return; }
+        this.content = data.content;
+        document.getElementById('pageTitle').textContent = `${this.content.couple_names} | Wedding`;
+        this.startCountdown();
+        this.loadGuestbook();
+      } catch(e){ this.loadError = 'Could not load this site right now.'; }
+    },
+
+    startCountdown(){
+      const target = new Date(this.content.wedding_date).getTime();
+      const tick = () => {
+        const diff = target - Date.now();
+        if (diff <= 0) { this.countdown = { days:0, hours:0, minutes:0, seconds:0 }; return; }
+        this.countdown = {
+          days: Math.floor(diff/86400000),
+          hours: Math.floor((diff%86400000)/3600000),
+          minutes: Math.floor((diff%3600000)/60000),
+          seconds: Math.floor((diff%60000)/1000),
+        };
+      };
+      tick(); this.timer = setInterval(tick, 1000);
+    },
+
+    async submitRsvp(){
+      this.rsvpError = '';
+      try {
+        const res = await fetch(`/api/site/public/${this.slug}/rsvp`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(this.rsvpForm)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not submit RSVP.');
+        this.rsvpSent = true;
+      } catch(e){ this.rsvpError = e.message; }
+    },
+
+    async loadGuestbook(){
+      const res = await fetch(`/api/site/public/${this.slug}/guestbook`);
+      if (res.ok) this.guestMessages = (await res.json()).messages;
+    },
+    async submitGuestbook(){
+      const res = await fetch(`/api/site/public/${this.slug}/guestbook`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(this.gbForm)
+      });
+      if (res.ok) { this.gbForm = { name:'', message:'' }; this.loadGuestbook(); }
+    },
+  }
+}
+</script>
+</body>
+</html>

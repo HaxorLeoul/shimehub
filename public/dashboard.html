@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" x-data="dashboardApp()" x-init="init()">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Shimehub</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{emerald:{DEFAULT:'#0F5132',deep:'#0A3B24'},gold:{DEFAULT:'#D4AF37',dark:'#A8862A'},ivory:'#FCFBF7',burgundy:{DEFAULT:'#7B1E3A'}},fontFamily:{serif:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<style>body{font-family:'Jost',sans-serif;background:#FCFBF7;} .font-serif{font-family:'Playfair Display',serif;} [x-cloak]{display:none!important;} .tab-active{background:#0F5132;color:#FCFBF7;}</style>
+</head>
+<body class="text-charcoal" x-cloak>
+
+<header class="bg-emerald-deep text-ivory">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2">
+      <img src="assets/favicon.svg" class="w-7 h-7" alt="">
+      <span class="font-serif text-lg font-bold">Shimehub</span>
+    </a>
+    <div class="flex items-center gap-4 text-sm">
+      <span x-show="user" x-text="user?.email" class="text-ivory/70 hidden sm:inline"></span>
+      <button @click="logout()" class="bg-ivory/10 hover:bg-ivory/20 px-4 py-2 rounded-full">Log out</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-8">
+
+  <!-- Plan / subscription banner -->
+  <div class="rounded-2xl p-6 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+       :class="user?.planStatus === 'active' ? 'bg-emerald/10 border border-emerald/30' : 'bg-gold/10 border border-gold/40'">
+    <div>
+      <p class="text-xs font-semibold tracking-widest" :class="user?.planStatus === 'active' ? 'text-emerald' : 'text-gold-dark'">
+        <span x-show="user?.planStatus === 'active'">ACTIVE PLAN</span>
+        <span x-show="user?.planStatus !== 'active'">NO ACTIVE PLAN</span>
+      </p>
+      <p class="font-serif text-xl font-bold text-emerald-deep mt-1" x-show="user?.planStatus === 'active'">
+        <span x-text="user?.plan"></span> — your site is <a :href="'/w/' + user?.siteSlug" target="_blank" class="underline">live</a>
+        <span class="text-sm font-sans text-charcoal/60" x-show="user?.planExpiresAt">(renews <span x-text="formatDate(user?.planExpiresAt)"></span>)</span>
+      </p>
+      <p class="font-serif text-xl font-bold text-emerald-deep mt-1" x-show="user?.planStatus !== 'active'">
+        Subscribe to publish your wedding site
+      </p>
+    </div>
+    <div class="flex gap-3 flex-wrap">
+      <template x-for="p in plans" :key="p.key">
+        <button @click="subscribe(p.key)" :disabled="paying"
+          class="px-5 py-2.5 rounded-full font-semibold text-sm border transition"
+          :class="user?.plan === p.key && user?.planStatus === 'active' ? 'bg-emerald text-ivory border-emerald' : 'bg-white border-emerald/30 text-emerald-deep hover:bg-emerald/5'">
+          <span x-text="p.name"></span> — <span x-text="p.amount.toLocaleString() + ' ETB'"></span>
+        </button>
+      </template>
+    </div>
+  </div>
+  <p x-show="payError" x-text="payError" class="text-red-700 text-sm mb-6"></p>
+
+  <!-- Tabs -->
+  <div class="flex gap-2 mb-6 flex-wrap">
+    <button @click="tab='content'" :class="tab==='content' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Site Content</button>
+    <button @click="tab='rsvps'" :class="tab==='rsvps' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">RSVPs (<span x-text="rsvps.length"></span>)</button>
+    <button @click="tab='guestbook'" :class="tab==='guestbook' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Guest Book (<span x-text="guestbook.length"></span>)</button>
+  </div>
+
+  <!-- Content editor -->
+  <section x-show="tab==='content'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-2xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Site content</h2>
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium">Couple's names</label>
+        <input x-model="content.couple_names" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
+      <div><label class="text-sm font-medium">Wedding date</label>
+        <input type="date" x-model="content.wedding_date" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
+      <div><label class="text-sm font-medium">Venue</label>
+        <input x-model="content.venue" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
+      <div><label class="text-sm font-medium">Welcome message</label>
+        <textarea x-model="content.welcome_message" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></textarea></div>
+      <div class="flex gap-4">
+        <div><label class="text-sm font-medium">Primary color</label><input type="color" x-model="content.primary_color" class="mt-1 w-16 h-10 border rounded"></div>
+        <div><label class="text-sm font-medium">Accent color</label><input type="color" x-model="content.accent_color" class="mt-1 w-16 h-10 border rounded"></div>
+      </div>
+      <button @click="saveContent()" class="bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
+      <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+    </div>
+    <p class="text-sm text-charcoal/50 mt-4">Your public site: <a :href="'/w/' + user?.siteSlug" target="_blank" class="text-emerald underline" x-text="location.origin + '/w/' + user?.siteSlug"></a></p>
+  </section>
+
+  <!-- RSVPs -->
+  <section x-show="tab==='rsvps'" class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-emerald/5 text-left"><tr>
+        <th class="p-3">Name</th><th class="p-3">Attending</th><th class="p-3">Guests</th><th class="p-3">Contact</th><th class="p-3">Message</th><th class="p-3">Checked in</th><th class="p-3"></th>
+      </tr></thead>
+      <tbody>
+        <template x-for="r in rsvps" :key="r.id">
+          <tr class="border-t border-gold/10">
+            <td class="p-3 font-medium" x-text="r.name"></td>
+            <td class="p-3"><span :class="r.attending==='yes' ? 'text-emerald' : 'text-burgundy'" x-text="r.attending"></span></td>
+            <td class="p-3" x-text="r.guest_count"></td>
+            <td class="p-3 text-charcoal/60" x-text="r.email || r.phone"></td>
+            <td class="p-3 text-charcoal/60" x-text="r.message"></td>
+            <td class="p-3">
+              <input type="checkbox" :checked="r.checked_in" @change="toggleCheckIn(r)">
+            </td>
+            <td class="p-3"><button @click="deleteRsvp(r.id)" class="text-burgundy hover:underline text-xs">Delete</button></td>
+          </tr>
+        </template>
+        <tr x-show="rsvps.length===0"><td colspan="7" class="p-6 text-center text-charcoal/40">No RSVPs yet.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Guestbook -->
+  <section x-show="tab==='guestbook'" class="grid gap-3">
+    <template x-for="m in guestbook" :key="m.id">
+      <div class="bg-white rounded-xl border border-gold/20 p-4 flex justify-between items-start">
+        <div><p class="font-semibold text-emerald-deep" x-text="m.name"></p><p class="text-sm text-charcoal/70" x-text="m.message"></p></div>
+        <button @click="deleteMessage(m.id)" class="text-burgundy text-xs hover:underline">Delete</button>
+      </div>
+    </template>
+    <p x-show="guestbook.length===0" class="text-center text-charcoal/40 py-6">No guest book messages yet.</p>
+  </section>
+
+</main>
+
+<script>
+function dashboardApp(){
+  return {
+    user: null, plans: [], content: {}, rsvps: [], guestbook: [], tab: 'content',
+    saved: false, paying: false, payError: '',
+
+    async init(){
+      const meRes = await fetch('/api/auth/me');
+      if (!meRes.ok) { location.href = '/login.html'; return; }
+      const me = await meRes.json();
+      this.user = me.user;
+      if (this.user.role === 'admin') { location.href = '/admin.html'; return; }
+
+      const plansRes = await fetch('/api/subscription/plans');
+      this.plans = (await plansRes.json()).plans;
+
+      await this.loadContent();
+      await this.loadRsvps();
+      await this.loadGuestbook();
+
+      // Handle return from Chapa checkout
+      const params = new URLSearchParams(location.search);
+      const preselectPlan = params.get('plan');
+      if (preselectPlan && this.user.planStatus !== 'active') {
+        // no auto-charge; user clicks the plan button themselves
+      }
+    },
+
+    async loadContent(){
+      const res = await fetch('/api/site/content');
+      const data = await res.json();
+      this.content = data.content || {};
+      if (this.content.wedding_date) this.content.wedding_date = this.content.wedding_date.slice(0,10);
+    },
+    async saveContent(){
+      await fetch('/api/site/content', {
+        method: 'PUT', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          coupleNames: this.content.couple_names, weddingDate: this.content.wedding_date,
+          venue: this.content.venue, welcomeMessage: this.content.welcome_message,
+          primaryColor: this.content.primary_color, accentColor: this.content.accent_color,
+        })
+      });
+      this.saved = true; setTimeout(()=> this.saved=false, 2000);
+    },
+
+    async loadRsvps(){ const r = await fetch('/api/site/rsvps'); this.rsvps = (await r.json()).rsvps; },
+    async toggleCheckIn(r){ await fetch('/api/site/rsvps/'+r.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({checkedIn: !r.checked_in})}); this.loadRsvps(); },
+    async deleteRsvp(id){ await fetch('/api/site/rsvps/'+id, {method:'DELETE'}); this.loadRsvps(); },
+
+    async loadGuestbook(){ const r = await fetch('/api/site/guestbook'); this.guestbook = (await r.json()).messages; },
+    async deleteMessage(id){ await fetch('/api/site/guestbook/'+id, {method:'DELETE'}); this.loadGuestbook(); },
+
+    async subscribe(planKey){
+      this.paying = true; this.payError = '';
+      try {
+        const res = await fetch('/api/subscription/initialize', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({planKey})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not start checkout.');
+        location.href = data.checkoutUrl;
+      } catch(e){ this.payError = e.message; this.paying = false; }
+    },
+
+    formatDate(iso){ if(!iso) return ''; return new Date(iso).toLocaleDateString(); },
+    async logout(){ await fetch('/api/auth/logout', {method:'POST'}); location.href = '/'; },
+  }
+}
+</script>
+</body>
+</html>
