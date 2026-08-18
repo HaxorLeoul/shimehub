@@ -64,6 +64,18 @@ tailwind.config = { theme: { extend: {
         <p class="text-xs text-charcoal/50">Live RSVPs</p>
         <p class="font-serif text-2xl font-bold text-emerald-deep">128 <span class="text-sm font-sans text-emerald">confirmed</span></p>
       </div>
+      <div class="absolute -top-6 -right-6 bg-white rounded-2xl shadow-xl p-4 hidden sm:flex items-center gap-2">
+        <i class="fa-solid fa-language text-emerald text-xl"></i>
+        <p class="text-sm font-semibold text-emerald-deep">EN / አማርኛ</p>
+      </div>
+    </div>
+  </div>
+  <div class="border-y border-gold/20 bg-ivory/60">
+    <div class="max-w-7xl mx-auto px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      <div><p class="font-serif text-2xl md:text-3xl font-bold text-emerald-deep">3</p><p class="text-xs text-charcoal/50 mt-1">Plans to choose from</p></div>
+      <div><p class="font-serif text-2xl md:text-3xl font-bold text-emerald-deep">2</p><p class="text-xs text-charcoal/50 mt-1">Languages built in</p></div>
+      <div><p class="font-serif text-2xl md:text-3xl font-bold text-emerald-deep">1 yr</p><p class="text-xs text-charcoal/50 mt-1">Hosting included</p></div>
+      <div><p class="font-serif text-2xl md:text-3xl font-bold text-emerald-deep">5 min</p><p class="text-xs text-charcoal/50 mt-1">To go live</p></div>
     </div>
   </div>
 </section>
@@ -80,6 +92,32 @@ tailwind.config = { theme: { extend: {
   </div>
 </section>
 
+<section class="py-20 bg-ivory">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <p class="text-gold-dark tracking-[.3em] text-xs font-semibold mb-3">HOW IT WORKS</p>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-emerald-deep">From sign up to live site in three steps</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="text-center px-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald text-ivory font-serif text-xl font-bold flex items-center justify-center mb-4">1</div>
+        <h3 class="font-serif text-lg font-bold text-emerald-deep mb-2">Create your account</h3>
+        <p class="text-charcoal/60 text-sm">Sign up with your names and get a unique wedding site link instantly.</p>
+      </div>
+      <div class="text-center px-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald text-ivory font-serif text-xl font-bold flex items-center justify-center mb-4">2</div>
+        <h3 class="font-serif text-lg font-bold text-emerald-deep mb-2">Choose a plan &amp; pay</h3>
+        <p class="text-charcoal/60 text-sm">Pick Essential, Premium or Deluxe and check out securely with Chapa.</p>
+      </div>
+      <div class="text-center px-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald text-ivory font-serif text-xl font-bold flex items-center justify-center mb-4">3</div>
+        <h3 class="font-serif text-lg font-bold text-emerald-deep mb-2">Customize &amp; share</h3>
+        <p class="text-charcoal/60 text-sm">Add your story, photos and schedule from your dashboard, then share the link.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="pricing" class="py-20">
   <div class="max-w-7xl mx-auto px-6">
     <div class="text-center mb-14">
@@ -89,6 +127,32 @@ tailwind.config = { theme: { extend: {
     </div>
     <div id="pricingGrid" class="grid md:grid-cols-3 gap-8">
       <!-- filled by JS from /api/subscription/plans -->
+    </div>
+  </div>
+</section>
+
+<section class="bg-emerald-deep text-ivory py-20">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <p class="text-gold tracking-[.3em] text-xs font-semibold mb-3">LOVED BY COUPLES</p>
+      <h2 class="font-serif text-3xl font-bold">What couples are saying</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-ivory/5 border border-ivory/10 rounded-3xl p-6">
+        <div class="text-gold mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="text-ivory/80 text-sm mb-4">Our guests loved being able to switch to Amharic. Setup took us one evening.</p>
+        <p class="font-serif font-bold">Bethlehem &amp; Yonas</p>
+      </div>
+      <div class="bg-ivory/5 border border-ivory/10 rounded-3xl p-6">
+        <div class="text-gold mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="text-ivory/80 text-sm mb-4">QR check-in made the entrance so smooth — no more paper lists.</p>
+        <p class="font-serif font-bold">Ruth &amp; Michael</p>
+      </div>
+      <div class="bg-ivory/5 border border-ivory/10 rounded-3xl p-6">
+        <div class="text-gold mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="text-ivory/80 text-sm mb-4">Paying with Telebirr through Chapa was seamless. Highly recommend.</p>
+        <p class="font-serif font-bold">Selamawit &amp; Abel</p>
+      </div>
     </div>
   </div>
 </section>

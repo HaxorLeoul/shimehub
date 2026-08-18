@@ -1,7 +1,12 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const db = require('../db');
 const chapa = require('../chapa');
+const PLANS = require('../plans');
 const { requireAdmin } = require('../middleware');
+const { slugify, uniqueSlug } = require('../utils');
+const D = require('../site-defaults');
 
 const router = express.Router();
 
@@ -47,6 +52,125 @@ router.get('/payments', requireAdmin, (req, res) => {
     )
     .all();
   res.json({ payments: rows });
+});
+
+// ---- Client (couple) management: create, update, reset password, delete ----
+
+// Create a new client directly from the admin panel — no self-signup needed.
+router.post('/clients', requireAdmin, (req, res) => {
+  const { email, password, fullName, coupleNames, plan, activate } = req.body || {};
+  if (!email || !email.trim()) {
+    return res.status(400).json({ error: 'An email address is required.' });
+  }
+  const cleanEmail = email.toLowerCase().trim();
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+  if (existing) {
+    return res.status(409).json({ error: 'An account with that email already exists.' });
+  }
+  const tempPassword = (password && password.trim()) || crypto.randomBytes(6).toString('base64url');
+  const hash = bcrypt.hashSync(tempPassword, 10);
+  const baseSlug = uniqueSlug(slugify(coupleNames || fullName || cleanEmail.split('@')[0]));
+
+  const planKey = PLANS[plan] ? plan : null;
+  const planStatus = activate && planKey ? 'active' : 'inactive';
+  const planExpiresAt = planStatus === 'active'
+    ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
+    : null;
+
+  const insert = db.prepare(
+    `INSERT INTO users (email, password_hash, full_name, role, site_slug, plan, plan_status, plan_expires_at)
+     VALUES (?, ?, ?, 'owner', ?, ?, ?, ?)`
+  );
+  const info = insert.run(cleanEmail, hash, fullName || '', baseSlug, planKey, planStatus, planExpiresAt);
+
+  db.prepare(
+    `INSERT INTO site_content
+       (user_id, couple_names, family_line, rsvp_deadline, story_items, schedule_items, registry_items, dress_colors, gallery_images)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    info.lastInsertRowid,
+    coupleNames || 'Our Wedding',
+    D.DEFAULT_FAMILY_LINE,
+    D.DEFAULT_RSVP_DEADLINE,
+    JSON.stringify(D.DEFAULT_STORY_ITEMS),
+    JSON.stringify(D.DEFAULT_SCHEDULE_ITEMS),
+    JSON.stringify(D.DEFAULT_REGISTRY_ITEMS),
+    JSON.stringify(D.DEFAULT_DRESS_COLORS),
+    JSON.stringify(D.DEFAULT_GALLERY_IMAGES)
+  );
+
+  res.status(201).json({
+    client: {
+      id: info.lastInsertRowid,
+      email: cleanEmail,
+      siteSlug: baseSlug,
+      plan: planKey,
+      planStatus,
+    },
+    // Only returned once, right after creation — share it with the client securely.
+    temporaryPassword: tempPassword,
+  });
+});
+
+// Update a client's plan / status / expiry / name.
+router.patch('/clients/:id', requireAdmin, (req, res) => {
+  const user = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'owner'").get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Client not found.' });
+
+  const { fullName, coupleNames, plan, planStatus, extendOneYear } = req.body || {};
+
+  let nextPlan = user.plan;
+  if (plan !== undefined) {
+    if (plan && !PLANS[plan]) return res.status(400).json({ error: 'Unknown plan.' });
+    nextPlan = plan || null;
+  }
+
+  let nextStatus = user.plan_status;
+  if (planStatus !== undefined) {
+    if (!['inactive', 'active', 'expired'].includes(planStatus)) {
+      return res.status(400).json({ error: 'Invalid plan status.' });
+    }
+    nextStatus = planStatus;
+  }
+
+  let nextExpiry = user.plan_expires_at;
+  if (extendOneYear) {
+    const base = nextExpiry && new Date(nextExpiry) > new Date() ? new Date(nextExpiry) : new Date();
+    nextExpiry = new Date(base.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    nextStatus = 'active';
+  } else if (nextStatus === 'active' && !nextExpiry) {
+    nextExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  } else if (nextStatus === 'inactive') {
+    nextExpiry = null;
+  }
+
+  db.prepare(
+    `UPDATE users SET full_name = ?, plan = ?, plan_status = ?, plan_expires_at = ? WHERE id = ?`
+  ).run(fullName !== undefined ? fullName : user.full_name, nextPlan, nextStatus, nextExpiry, user.id);
+
+  if (coupleNames !== undefined) {
+    db.prepare(`UPDATE site_content SET couple_names = ? WHERE user_id = ?`).run(coupleNames, user.id);
+  }
+
+  res.json({ ok: true });
+});
+
+// Reset a client's password and return a fresh temporary one.
+router.post('/clients/:id/reset-password', requireAdmin, (req, res) => {
+  const user = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'owner'").get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Client not found.' });
+  const tempPassword = crypto.randomBytes(6).toString('base64url');
+  const hash = bcrypt.hashSync(tempPassword, 10);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
+  res.json({ ok: true, temporaryPassword: tempPassword });
+});
+
+// Delete a client and all their data (RSVPs, guest book, payments cascade via FK).
+router.delete('/clients/:id', requireAdmin, (req, res) => {
+  const user = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'owner'").get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Client not found.' });
+  db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+  res.json({ ok: true });
 });
 
 module.exports = router;

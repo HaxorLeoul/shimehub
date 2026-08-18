@@ -45,7 +45,7 @@
   <main class="max-w-7xl mx-auto px-6 py-8">
     <div class="flex gap-2 mb-8 flex-wrap">
       <button @click="tab='overview'" :class="tab==='overview' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Overview</button>
-      <button @click="tab='users'" :class="tab==='users' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Users</button>
+      <button @click="tab='clients'" :class="tab==='clients' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Clients</button>
       <button @click="tab='payments'" :class="tab==='payments' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payments</button>
       <button @click="tab='settings'" :class="tab==='settings' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payment Settings</button>
     </div>
@@ -58,24 +58,42 @@
       <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Total RSVPs</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
     </section>
 
-    <!-- Users -->
-    <section x-show="tab==='users'" class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Plan</th><th class="p-3">Status</th><th class="p-3">Joined</th></tr></thead>
-        <tbody>
-          <template x-for="u in users" :key="u.id">
-            <tr class="border-t border-gold/10">
-              <td class="p-3" x-text="u.email"></td>
-              <td class="p-3" x-text="u.full_name"></td>
-              <td class="p-3"><a :href="'/w/'+u.site_slug" target="_blank" class="text-emerald underline" x-text="u.site_slug"></a></td>
-              <td class="p-3" x-text="u.plan || '—'"></td>
-              <td class="p-3"><span :class="u.plan_status==='active' ? 'text-emerald' : 'text-charcoal/50'" x-text="u.plan_status"></span></td>
-              <td class="p-3 text-charcoal/50" x-text="new Date(u.created_at).toLocaleDateString()"></td>
-            </tr>
-          </template>
-          <tr x-show="users.length===0"><td colspan="6" class="p-6 text-center text-charcoal/40">No couples yet.</td></tr>
-        </tbody>
-      </table>
+    <!-- Clients -->
+    <section x-show="tab==='clients'">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <h2 class="font-serif text-xl font-bold text-emerald-deep">Clients</h2>
+        <button @click="openAddClient()" class="bg-emerald text-ivory font-semibold px-5 py-2.5 rounded-full hover:bg-emerald-deep text-sm"><i class="fa-solid fa-plus mr-1"></i> Add client</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Plan</th><th class="p-3">Status</th><th class="p-3">Expires</th><th class="p-3">Joined</th><th class="p-3">Actions</th></tr></thead>
+          <tbody>
+            <template x-for="u in users" :key="u.id">
+              <tr class="border-t border-gold/10 align-top">
+                <td class="p-3" x-text="u.email"></td>
+                <td class="p-3" x-text="u.full_name || '—'"></td>
+                <td class="p-3"><a :href="'/w/'+u.site_slug" target="_blank" class="text-emerald underline" x-text="u.site_slug"></a></td>
+                <td class="p-3" x-text="u.plan || '—'"></td>
+                <td class="p-3">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" :class="u.plan_status==='active' ? 'bg-emerald/10 text-emerald' : (u.plan_status==='expired' ? 'bg-burgundy/10 text-burgundy' : 'bg-charcoal/5 text-charcoal/50')" x-text="u.plan_status"></span>
+                </td>
+                <td class="p-3 text-charcoal/50" x-text="u.plan_expires_at ? new Date(u.plan_expires_at).toLocaleDateString() : '—'"></td>
+                <td class="p-3 text-charcoal/50" x-text="new Date(u.created_at).toLocaleDateString()"></td>
+                <td class="p-3">
+                  <div class="flex flex-wrap gap-2">
+                    <button @click="openEditClient(u)" class="text-emerald hover:underline text-xs font-semibold">Edit</button>
+                    <button @click="extendClient(u)" class="text-gold-dark hover:underline text-xs font-semibold">+1yr</button>
+                    <button @click="resetPassword(u)" class="text-charcoal/60 hover:underline text-xs font-semibold">Reset pwd</button>
+                    <button @click="deleteClient(u)" class="text-burgundy hover:underline text-xs font-semibold">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            </template>
+            <tr x-show="users.length===0"><td colspan="8" class="p-6 text-center text-charcoal/40">No clients yet — click "Add client" to create one.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Payments -->
@@ -119,11 +137,72 @@
 </div>
 </template>
 
+<!-- Add / Edit client modal -->
+<div x-show="clientModal.open" x-cloak class="fixed inset-0 z-[200] bg-charcoal/50 flex items-center justify-center p-4" @keydown.escape.window="clientModal.open=false">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto" @click.outside="clientModal.open=false">
+    <h3 class="font-serif text-xl font-bold text-emerald-deep mb-4" x-text="clientModal.editingId ? 'Edit client' : 'Add new client'"></h3>
+    <form @submit.prevent="submitClient()" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-charcoal/60">Email</label>
+        <input required :disabled="!!clientModal.editingId" type="email" x-model="clientModal.form.email" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1 disabled:bg-charcoal/5">
+      </div>
+      <div x-show="!clientModal.editingId">
+        <label class="text-xs font-semibold text-charcoal/60">Temporary password (leave blank to auto-generate)</label>
+        <input type="text" x-model="clientModal.form.password" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-charcoal/60">Client full name</label>
+        <input type="text" x-model="clientModal.form.fullName" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-charcoal/60">Couple names (shown on site)</label>
+        <input type="text" x-model="clientModal.form.coupleNames" placeholder="e.g. Dawit & Selam" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-charcoal/60">Plan</label>
+          <select x-model="clientModal.form.plan" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+            <option value="">No plan</option>
+            <template x-for="p in plans" :key="p.key"><option :value="p.key" x-text="p.name + ' — ' + p.amount.toLocaleString() + ' ETB'"></option></template>
+          </select>
+        </div>
+        <div class="flex items-end pb-2.5">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" x-model="clientModal.form.activate"> Activate now (1 year)
+          </label>
+        </div>
+      </div>
+      <p x-show="clientModal.error" x-text="clientModal.error" class="text-red-700 text-sm"></p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" @click="clientModal.open=false" class="flex-1 border border-charcoal/20 rounded-full py-2.5 font-semibold text-sm">Cancel</button>
+        <button class="flex-1 bg-emerald text-ivory rounded-full py-2.5 font-semibold text-sm hover:bg-emerald-deep" x-text="clientModal.editingId ? 'Save changes' : 'Create client'"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Temp password reveal modal -->
+<div x-show="tempPasswordModal.open" x-cloak class="fixed inset-0 z-[210] bg-charcoal/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+    <i class="fa-solid fa-key text-3xl text-gold mb-3"></i>
+    <h3 class="font-serif text-lg font-bold text-emerald-deep mb-2">Share this password with the client</h3>
+    <p class="text-charcoal/60 text-sm mb-4">It's shown only once — copy it now.</p>
+    <code class="block bg-emerald/5 rounded-xl px-4 py-3 text-lg font-mono select-all mb-4" x-text="tempPasswordModal.value"></code>
+    <button @click="tempPasswordModal.open=false" class="bg-emerald text-ivory rounded-full px-6 py-2.5 font-semibold text-sm hover:bg-emerald-deep">Done</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div x-show="toast" x-cloak x-text="toast" class="fixed bottom-6 right-6 bg-emerald-deep text-ivory px-5 py-3 rounded-xl shadow-xl text-sm z-[220]"></div>
+
 <script>
 function adminApp(){
   return {
     authed: false, tab: 'overview', loginForm: {email:'',password:''}, loginError: '',
     stats: {}, users: [], payments: [], settings: {}, newKey: '', keySaved: false,
+    plans: [], toast: '',
+    clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'', activate:false } },
+    tempPasswordModal: { open:false, value:'' },
 
     async init(){
       const res = await fetch('/api/auth/me');
@@ -144,19 +223,70 @@ function adminApp(){
     },
     async logout(){ await fetch('/api/auth/logout', {method:'POST'}); this.authed = false; },
 
+    showToast(msg){ this.toast = msg; setTimeout(()=> this.toast='', 2500); },
+
     async loadAll(){
-      const [statsR, usersR, paymentsR, settingsR] = await Promise.all([
-        fetch('/api/admin/stats'), fetch('/api/admin/users'), fetch('/api/admin/payments'), fetch('/api/admin/settings'),
+      const [statsR, usersR, paymentsR, settingsR, plansR] = await Promise.all([
+        fetch('/api/admin/stats'), fetch('/api/admin/users'), fetch('/api/admin/payments'), fetch('/api/admin/settings'), fetch('/api/subscription/plans'),
       ]);
       this.stats = await statsR.json();
       this.users = (await usersR.json()).users;
       this.payments = (await paymentsR.json()).payments;
       this.settings = await settingsR.json();
+      this.plans = (await plansR.json()).plans;
     },
     async saveKey(){
       if (!this.newKey.trim()) return;
       const res = await fetch('/api/admin/settings/chapa-key', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({secretKey:this.newKey}) });
       if (res.ok) { this.keySaved = true; this.newKey=''; setTimeout(()=>this.keySaved=false, 2000); this.loadAll(); }
+    },
+
+    openAddClient(){
+      this.clientModal = { open:true, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'', activate:false } };
+    },
+    openEditClient(u){
+      this.clientModal = { open:true, editingId:u.id, error:'', form: { email:u.email, password:'', fullName:u.full_name||'', coupleNames:'', plan:u.plan||'', activate:u.plan_status==='active' } };
+    },
+    async submitClient(){
+      this.clientModal.error = '';
+      const f = this.clientModal.form;
+      try {
+        if (this.clientModal.editingId) {
+          const res = await fetch(`/api/admin/clients/${this.clientModal.editingId}`, {
+            method:'PATCH', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ fullName:f.fullName, coupleNames:f.coupleNames || undefined, plan:f.plan, planStatus: f.activate ? 'active' : 'inactive' })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Update failed.');
+          this.showToast('Client updated.');
+        } else {
+          const res = await fetch('/api/admin/clients', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(f)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not create client.');
+          this.tempPasswordModal = { open:true, value:data.temporaryPassword };
+          this.showToast('Client created.');
+        }
+        this.clientModal.open = false;
+        this.loadAll();
+      } catch(e){ this.clientModal.error = e.message; }
+    },
+    async extendClient(u){
+      const res = await fetch(`/api/admin/clients/${u.id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ extendOneYear:true }) });
+      if (res.ok) { this.showToast('Extended by 1 year.'); this.loadAll(); }
+    },
+    async resetPassword(u){
+      if (!confirm(`Reset password for ${u.email}?`)) return;
+      const res = await fetch(`/api/admin/clients/${u.id}/reset-password`, { method:'POST' });
+      const data = await res.json();
+      if (res.ok) this.tempPasswordModal = { open:true, value:data.temporaryPassword };
+    },
+    async deleteClient(u){
+      if (!confirm(`Delete ${u.email} and all their site data? This cannot be undone.`)) return;
+      const res = await fetch(`/api/admin/clients/${u.id}`, { method:'DELETE' });
+      if (res.ok) { this.showToast('Client deleted.'); this.loadAll(); }
     },
   }
 }

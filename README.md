@@ -56,6 +56,15 @@ with all tables and a **default admin account**:
 "Changing the admin password" below — there's no self-service UI for it yet
 by design, to avoid a second unguarded surface; do it via one command).
 
+## Adding clients from the admin panel
+
+You don't have to wait for a couple to self-sign-up. In `/admin.html` → **Clients**,
+click **Add client** to create an account directly: email, an optional temporary
+password (auto-generated if left blank), couple names, and optionally activate a
+plan immediately for 1 year. The temporary password is shown once — copy and send
+it to the client. From the same table you can edit a client's plan/status, extend
+their subscription by a year, reset their password, or delete their account.
+
 ## Setting up Chapa (real payments)
 
 1. Create a Chapa merchant account at https://dashboard.chapa.co and grab your **Secret Key** (starts with `CHASECK_TEST-` for test mode, or `CHASECK-` for live).
@@ -96,9 +105,44 @@ signup flow and dashboard all read from this one file.
 Every couple gets a unique slug (from their couple names, de-duplicated) and
 their site is served at `/w/their-slug`. The site only renders once their
 plan is `active` — otherwise visitors see a friendly "not available" message
-instead of a broken page. Couples edit their content (names, date, venue,
-welcome message, colors), manage RSVPs (approve, check in, delete) and
-moderate the guest book from `/dashboard.html`.
+instead of a broken page.
+
+Every new couple — whether they sign up themselves or are created from the
+admin panel — starts with a **full sample site already filled in**: family
+line, welcome message, a 3-entry Our Story timeline, a 4-event schedule
+(Melse, Serege Gebeya, Church Ceremony, Reception), a registry with 3 funds,
+wedding colors, and a starter photo gallery. Couples edit or replace every
+piece of this from `/dashboard.html`:
+
+- **Basics** — names, family line, date, venue, welcome message, RSVP deadline, colors
+- **Our Story** — add/remove timeline moments (year, title, text)
+- **Schedule** — add/remove events (day, time, title, description, location)
+- **Registry & Dress** — wedding colors (color picker) and registry funds (bank + account)
+- **Gallery** — photo URLs with categories, filterable by guests on the public site
+- **RSVPs** and **Guest Book** — same as before (approve, check in, delete, moderate)
+
+All of this content lives in the `site_content` table as a mix of plain
+columns and JSON columns (`story_items`, `schedule_items`, `registry_items`,
+`dress_colors`, `gallery_images`), served to the public site via
+`GET /api/site/public/:slug` and edited via `GET`/`PUT /api/site/content`.
+`db.js` migrates existing databases automatically on startup — no manual
+`ALTER TABLE` needed when you deploy this update over an older database.
+
+## Production-readiness notes
+
+- Sessions are httpOnly cookies; the app already sets `secure` when
+  `NODE_ENV=production`, so make sure you're behind HTTPS.
+- Add rate limiting (`express-rate-limit`) on `/api/auth/login`,
+  `/api/auth/signup`, and `POST /api/site/public/:slug/rsvp` /
+  `/guestbook` before taking public traffic — these are unauthenticated
+  write endpoints.
+- Consider basic input length limits / sanitization on the free-text RSVP,
+  guest book, and content-editor fields if you expect adversarial input.
+- Back up `shimehub.db` regularly (it's a single file — `cp shimehub.db
+  shimehub.db.bak` is enough for a small deployment; WAL mode means also
+  copying the `-wal`/`-shm` files or running `PRAGMA wal_checkpoint` first).
+- The default admin password (`shime2026admin`) must be changed before
+  going live — see "Changing the admin password" below.
 
 ## Security notes for going further
 

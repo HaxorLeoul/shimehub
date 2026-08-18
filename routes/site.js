@@ -4,6 +4,17 @@ const { requireAuth } = require('../middleware');
 
 const router = express.Router();
 
+const JSON_FIELDS = ['story_items', 'schedule_items', 'registry_items', 'dress_colors', 'gallery_images'];
+
+function parseContent(row) {
+  if (!row) return row;
+  const out = { ...row };
+  for (const f of JSON_FIELDS) {
+    try { out[f] = JSON.parse(row[f] || '[]'); } catch (e) { out[f] = []; }
+  }
+  return out;
+}
+
 function getUserBySlug(slug) {
   return db.prepare('SELECT * FROM users WHERE site_slug = ?').get(slug);
 }
@@ -16,7 +27,7 @@ router.get('/public/:slug', (req, res) => {
     return res.status(403).json({ error: 'This site is not currently active.' });
   }
   const content = db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(user.id);
-  res.json({ content, plan: user.plan });
+  res.json({ content: parseContent(content), plan: user.plan });
 });
 
 // ---- Public: submit RSVP ----
@@ -57,22 +68,41 @@ router.get('/public/:slug/guestbook', (req, res) => {
 router.get('/content', requireAuth, (req, res) => {
   const content = db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(req.session.userId);
   const user = db.prepare('SELECT site_slug, plan, plan_status FROM users WHERE id = ?').get(req.session.userId);
-  res.json({ content, siteSlug: user.site_slug, plan: user.plan, planStatus: user.plan_status });
+  res.json({ content: parseContent(content), siteSlug: user.site_slug, plan: user.plan, planStatus: user.plan_status });
 });
 
 router.put('/content', requireAuth, (req, res) => {
-  const { coupleNames, weddingDate, venue, welcomeMessage, primaryColor, accentColor } = req.body || {};
+  const {
+    coupleNames, familyLine, weddingDate, venue, welcomeMessage, rsvpDeadline,
+    primaryColor, accentColor, storyItems, scheduleItems, registryItems, dressColors, galleryImages,
+  } = req.body || {};
+
   db.prepare(
     `UPDATE site_content SET
        couple_names = COALESCE(?, couple_names),
+       family_line = COALESCE(?, family_line),
        wedding_date = COALESCE(?, wedding_date),
        venue = COALESCE(?, venue),
        welcome_message = COALESCE(?, welcome_message),
+       rsvp_deadline = COALESCE(?, rsvp_deadline),
        primary_color = COALESCE(?, primary_color),
        accent_color = COALESCE(?, accent_color),
+       story_items = COALESCE(?, story_items),
+       schedule_items = COALESCE(?, schedule_items),
+       registry_items = COALESCE(?, registry_items),
+       dress_colors = COALESCE(?, dress_colors),
+       gallery_images = COALESCE(?, gallery_images),
        updated_at = datetime('now')
      WHERE user_id = ?`
-  ).run(coupleNames, weddingDate, venue, welcomeMessage, primaryColor, accentColor, req.session.userId);
+  ).run(
+    coupleNames, familyLine, weddingDate, venue, welcomeMessage, rsvpDeadline, primaryColor, accentColor,
+    storyItems !== undefined ? JSON.stringify(storyItems) : null,
+    scheduleItems !== undefined ? JSON.stringify(scheduleItems) : null,
+    registryItems !== undefined ? JSON.stringify(registryItems) : null,
+    dressColors !== undefined ? JSON.stringify(dressColors) : null,
+    galleryImages !== undefined ? JSON.stringify(galleryImages) : null,
+    req.session.userId
+  );
   res.json({ ok: true });
 });
 

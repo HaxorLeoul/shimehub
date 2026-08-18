@@ -59,23 +59,33 @@
 
   <!-- Tabs -->
   <div class="flex gap-2 mb-6 flex-wrap">
-    <button @click="tab='content'" :class="tab==='content' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Site Content</button>
+    <button @click="tab='basics'" :class="tab==='basics' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Basics</button>
+    <button @click="tab='story'" :class="tab==='story' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Our Story</button>
+    <button @click="tab='schedule'" :class="tab==='schedule' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Schedule</button>
+    <button @click="tab='registry'" :class="tab==='registry' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Registry &amp; Dress</button>
+    <button @click="tab='gallery'" :class="tab==='gallery' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Gallery</button>
     <button @click="tab='rsvps'" :class="tab==='rsvps' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">RSVPs (<span x-text="rsvps.length"></span>)</button>
     <button @click="tab='guestbook'" :class="tab==='guestbook' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Guest Book (<span x-text="guestbook.length"></span>)</button>
   </div>
 
-  <!-- Content editor -->
-  <section x-show="tab==='content'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-2xl">
-    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Site content</h2>
+  <p class="text-sm text-charcoal/50 mb-4" x-show="tab!=='rsvps' && tab!=='guestbook'">Your public site: <a :href="'/w/' + user?.siteSlug" target="_blank" class="text-emerald underline" x-text="location.origin + '/w/' + user?.siteSlug"></a></p>
+
+  <!-- Basics -->
+  <section x-show="tab==='basics'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-2xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Basics</h2>
     <div class="space-y-4">
       <div><label class="text-sm font-medium">Couple's names</label>
         <input x-model="content.couple_names" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
+      <div><label class="text-sm font-medium">Family line (shown above your names)</label>
+        <input x-model="content.family_line" placeholder="Together with their families" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
       <div><label class="text-sm font-medium">Wedding date</label>
         <input type="date" x-model="content.wedding_date" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
       <div><label class="text-sm font-medium">Venue</label>
         <input x-model="content.venue" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
       <div><label class="text-sm font-medium">Welcome message</label>
         <textarea x-model="content.welcome_message" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></textarea></div>
+      <div><label class="text-sm font-medium">RSVP deadline (e.g. "October 1st")</label>
+        <input x-model="content.rsvp_deadline" class="mt-1 w-full border rounded-xl px-3 py-2 border-gold/30"></div>
       <div class="flex gap-4">
         <div><label class="text-sm font-medium">Primary color</label><input type="color" x-model="content.primary_color" class="mt-1 w-16 h-10 border rounded"></div>
         <div><label class="text-sm font-medium">Accent color</label><input type="color" x-model="content.accent_color" class="mt-1 w-16 h-10 border rounded"></div>
@@ -83,7 +93,94 @@
       <button @click="saveContent()" class="bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
       <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
     </div>
-    <p class="text-sm text-charcoal/50 mt-4">Your public site: <a :href="'/w/' + user?.siteSlug" target="_blank" class="text-emerald underline" x-text="location.origin + '/w/' + user?.siteSlug"></a></p>
+  </section>
+
+  <!-- Our Story -->
+  <section x-show="tab==='story'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-3xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Our Story timeline</h2>
+    <div class="space-y-4">
+      <template x-for="(s,i) in content.story_items" :key="i">
+        <div class="border border-gold/20 rounded-xl p-4 grid md:grid-cols-4 gap-3">
+          <input x-model="s.year" placeholder="Year" class="border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="s.title" placeholder="Title" class="md:col-span-1 border rounded-lg px-3 py-2 border-gold/30">
+          <textarea x-model="s.text" placeholder="Story text" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-gold/30"></textarea>
+          <button @click="content.story_items.splice(i,1)" class="text-burgundy text-xs font-semibold text-left">Remove</button>
+        </div>
+      </template>
+      <button @click="content.story_items.push({year:'',title:'',text:''})" class="text-emerald text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i>Add moment</button>
+    </div>
+    <button @click="saveContent()" class="mt-5 bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
+    <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+  </section>
+
+  <!-- Schedule -->
+  <section x-show="tab==='schedule'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-3xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Event schedule</h2>
+    <div class="space-y-4">
+      <template x-for="(ev,i) in content.schedule_items" :key="i">
+        <div class="border border-gold/20 rounded-xl p-4 grid md:grid-cols-6 gap-3">
+          <input x-model="ev.day" placeholder="Day (e.g. Sat)" class="border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="ev.time" placeholder="Time" class="border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="ev.title" placeholder="Event title" class="md:col-span-2 border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="ev.location" placeholder="Location" class="md:col-span-2 border rounded-lg px-3 py-2 border-gold/30">
+          <textarea x-model="ev.description" placeholder="Description" rows="2" class="md:col-span-6 border rounded-lg px-3 py-2 border-gold/30"></textarea>
+          <button @click="content.schedule_items.splice(i,1)" class="text-burgundy text-xs font-semibold text-left">Remove</button>
+        </div>
+      </template>
+      <button @click="content.schedule_items.push({day:'',time:'',title:'',description:'',location:''})" class="text-emerald text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i>Add event</button>
+    </div>
+    <button @click="saveContent()" class="mt-5 bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
+    <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+  </section>
+
+  <!-- Registry & Dress -->
+  <section x-show="tab==='registry'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-3xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Wedding colors</h2>
+    <div class="space-y-3 mb-8">
+      <template x-for="(c,i) in content.dress_colors" :key="i">
+        <div class="flex gap-3 items-center">
+          <input type="color" x-model="c.hex" class="w-12 h-10 border rounded">
+          <input x-model="c.name" placeholder="Color name" class="flex-1 border rounded-lg px-3 py-2 border-gold/30">
+          <button @click="content.dress_colors.splice(i,1)" class="text-burgundy text-xs font-semibold">Remove</button>
+        </div>
+      </template>
+      <button @click="content.dress_colors.push({name:'',hex:'#0F5132'})" class="text-emerald text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i>Add color</button>
+    </div>
+
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-4">Registry</h2>
+    <div class="space-y-4">
+      <template x-for="(r,i) in content.registry_items" :key="i">
+        <div class="border border-gold/20 rounded-xl p-4 grid md:grid-cols-4 gap-3">
+          <input x-model="r.title" placeholder="Title (e.g. Honeymoon Fund)" class="md:col-span-2 border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="r.bank" placeholder="Bank" class="border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="r.account" placeholder="Account number" class="border rounded-lg px-3 py-2 border-gold/30">
+          <textarea x-model="r.description" placeholder="Description" rows="2" class="md:col-span-4 border rounded-lg px-3 py-2 border-gold/30"></textarea>
+          <button @click="content.registry_items.splice(i,1)" class="text-burgundy text-xs font-semibold text-left">Remove</button>
+        </div>
+      </template>
+      <button @click="content.registry_items.push({title:'',description:'',bank:'',account:''})" class="text-emerald text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i>Add registry item</button>
+    </div>
+    <button @click="saveContent()" class="mt-5 bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
+    <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+  </section>
+
+  <!-- Gallery -->
+  <section x-show="tab==='gallery'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-3xl">
+    <h2 class="font-serif text-xl font-bold text-emerald-deep mb-2">Gallery photos</h2>
+    <p class="text-sm text-charcoal/50 mb-4">Paste a photo URL (host it anywhere) and a category so guests can filter.</p>
+    <div class="space-y-3">
+      <template x-for="(g,i) in content.gallery_images" :key="i">
+        <div class="flex gap-3 items-center">
+          <img :src="g.url" class="w-14 h-14 object-cover rounded-lg border border-gold/20" onerror="this.style.opacity=0.2">
+          <input x-model="g.url" placeholder="Image URL" class="flex-1 border rounded-lg px-3 py-2 border-gold/30">
+          <input x-model="g.category" placeholder="Category" class="w-40 border rounded-lg px-3 py-2 border-gold/30">
+          <button @click="content.gallery_images.splice(i,1)" class="text-burgundy text-xs font-semibold">Remove</button>
+        </div>
+      </template>
+      <button @click="content.gallery_images.push({url:'',category:''})" class="text-emerald text-sm font-semibold"><i class="fa-solid fa-plus mr-1"></i>Add photo</button>
+    </div>
+    <button @click="saveContent()" class="mt-5 bg-emerald text-ivory px-6 py-2.5 rounded-full font-semibold hover:bg-emerald-deep">Save changes</button>
+    <span x-show="saved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
   </section>
 
   <!-- RSVPs -->
@@ -127,7 +224,7 @@
 <script>
 function dashboardApp(){
   return {
-    user: null, plans: [], content: {}, rsvps: [], guestbook: [], tab: 'content',
+    user: null, plans: [], content: {}, rsvps: [], guestbook: [], tab: 'basics',
     saved: false, paying: false, payError: '',
 
     async init(){
@@ -143,13 +240,6 @@ function dashboardApp(){
       await this.loadContent();
       await this.loadRsvps();
       await this.loadGuestbook();
-
-      // Handle return from Chapa checkout
-      const params = new URLSearchParams(location.search);
-      const preselectPlan = params.get('plan');
-      if (preselectPlan && this.user.planStatus !== 'active') {
-        // no auto-charge; user clicks the plan button themselves
-      }
     },
 
     async loadContent(){
@@ -157,14 +247,21 @@ function dashboardApp(){
       const data = await res.json();
       this.content = data.content || {};
       if (this.content.wedding_date) this.content.wedding_date = this.content.wedding_date.slice(0,10);
+      for (const f of ['story_items','schedule_items','registry_items','dress_colors','gallery_images']) {
+        if (!Array.isArray(this.content[f])) this.content[f] = [];
+      }
     },
     async saveContent(){
       await fetch('/api/site/content', {
         method: 'PUT', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({
-          coupleNames: this.content.couple_names, weddingDate: this.content.wedding_date,
-          venue: this.content.venue, welcomeMessage: this.content.welcome_message,
+          coupleNames: this.content.couple_names, familyLine: this.content.family_line,
+          weddingDate: this.content.wedding_date, venue: this.content.venue,
+          welcomeMessage: this.content.welcome_message, rsvpDeadline: this.content.rsvp_deadline,
           primaryColor: this.content.primary_color, accentColor: this.content.accent_color,
+          storyItems: this.content.story_items, scheduleItems: this.content.schedule_items,
+          registryItems: this.content.registry_items, dressColors: this.content.dress_colors,
+          galleryImages: this.content.gallery_images,
         })
       });
       this.saved = true; setTimeout(()=> this.saved=false, 2000);

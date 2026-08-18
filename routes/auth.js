@@ -2,28 +2,10 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { requireAuth } = require('../middleware');
+const { slugify, uniqueSlug } = require('../utils');
+const D = require('../site-defaults');
 
 const router = express.Router();
-
-function slugify(str) {
-  return String(str)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-    .slice(0, 40);
-}
-
-function uniqueSlug(base) {
-  let slug = base || 'couple';
-  let n = 0;
-  const exists = (s) => db.prepare('SELECT 1 FROM users WHERE site_slug = ?').get(s);
-  while (exists(slug)) {
-    n += 1;
-    slug = `${base}-${n}`;
-  }
-  return slug;
-}
 
 router.post('/signup', (req, res) => {
   const { email, password, fullName, coupleNames } = req.body || {};
@@ -45,8 +27,20 @@ router.post('/signup', (req, res) => {
   const info = insert.run(email.toLowerCase().trim(), hash, fullName || '', baseSlug);
 
   db.prepare(
-    `INSERT INTO site_content (user_id, couple_names) VALUES (?, ?)`
-  ).run(info.lastInsertRowid, coupleNames || 'Our Wedding');
+    `INSERT INTO site_content
+       (user_id, couple_names, family_line, rsvp_deadline, story_items, schedule_items, registry_items, dress_colors, gallery_images)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    info.lastInsertRowid,
+    coupleNames || 'Our Wedding',
+    D.DEFAULT_FAMILY_LINE,
+    D.DEFAULT_RSVP_DEADLINE,
+    JSON.stringify(D.DEFAULT_STORY_ITEMS),
+    JSON.stringify(D.DEFAULT_SCHEDULE_ITEMS),
+    JSON.stringify(D.DEFAULT_REGISTRY_ITEMS),
+    JSON.stringify(D.DEFAULT_DRESS_COLORS),
+    JSON.stringify(D.DEFAULT_GALLERY_IMAGES)
+  );
 
   req.session.userId = info.lastInsertRowid;
   req.session.role = 'owner';
