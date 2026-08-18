@@ -107,4 +107,73 @@ if (!adminExists) {
   ).run('admin@shimehub.et', hash, 'Shimehub Admin');
 }
 
+// Seed one sample client site on first run so there's something to look at immediately.
+// Couple: ሊዲያ እና እስራኤል (Lidya & Israel) — wedding Meskerem 10, reception Meskerem 12.
+const sampleExists = db.prepare("SELECT id FROM users WHERE site_slug = 'lidya-and-israel'").get();
+if (!sampleExists) {
+  const sampleHash = bcrypt.hashSync('lidya2026', 10);
+  const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  const info = db.prepare(
+    `INSERT INTO users (email, password_hash, full_name, role, site_slug, plan, plan_status, plan_expires_at)
+     VALUES (?, ?, ?, 'owner', ?, 'full', 'active', ?)`
+  ).run('lidya.israel@shimehub.et', sampleHash, 'ሊዲያ እና እስራኤል', 'lidya-and-israel', expires);
+
+  const storyItems = [
+    { year: '2022', title: 'የመጀመሪያ ስብሰባ', text: 'ሊዲያ እና እስራኤል በጋራ ጓደኛቸው ሰርግ ላይ ተገናኙ፤ ከዚያች ምሽት ጀምሮ ልባቸው አንድ ሆነ።' },
+    { year: '2025', title: 'ጥያቄው', text: 'እስራኤል በእንጦጦ ተራራ ላይ ፀሐይ ስትጠልቅ ጉልበቱን ተከትሎ ጠየቃት፤ ሊዲያም በደስታ እሺ አለች።' },
+    { year: '2026', title: 'ሠርጋችን', text: 'በቤተሰብ፣ በጓደኞችና በእምነት ተከብበን ሁለት ቤተሰቦች አንድ የሚሆኑበትን ቀን አብረውን እንድታከብሩ በአክብሮት እንጠይቃለን።' },
+  ];
+  const scheduleItems = [
+    { day: 'ረቡዕ', time: '4:00 ከሰዓት', title: 'ጭሽር', description: 'የሁለቱ ቤተሰቦች የቅርብ ግንኙነት የሚጀምርበት ባህላዊ ሥነ ሥርዓት።', location: 'የቤተሰብ ቤት, አዲስ አበባ' },
+    { day: 'ዓርብ', time: '11:00 ጥዋት', title: 'ጋብቻ ውል', description: 'ባህላዊ የስጦታ ልውውጥና በረከት ከቅርብ ቤተሰብ ጋር።', location: 'ሸራተን አዲስ' },
+    { day: 'ቅዳሜ', time: '9:00 ጥዋት', title: 'ሠርግ በቤተ ክርስቲያን', description: 'መስከረም 10 — የተቀደሰው ጋብቻ በቤተ ክርስቲያን ይፈጸማል።', location: 'ሸራተን አዲስ' },
+    { day: 'እሁድ', time: '6:00 ማታ', title: 'የደስታ ግብዣ (መልስ)', description: 'መስከረም 12 — በሙዚቃ፣ በጭፈራና በምግብ የተሞላ የደስታ ምሽት።', location: 'ሀያት ርጄንሲ አዲስ አበባ' },
+  ];
+  const registryItems = [
+    { title: 'የጫጉላ ሽርሽር ፈንድ', description: 'ጉዟችንን ወደ ላሊበላና ባህር ዳር እንድናደርግ እርዱን።', bank: 'CBE', account: '1000 2345 6789' },
+    { title: 'የመጀመሪያ ቤት ፈንድ', description: 'ለመጀመሪያ ቤታችን ማሟያ አስተዋፅኦ ያድርጉ።', bank: 'Awash Bank', account: '0134 8890 221' },
+  ];
+  const dressColors = [
+    { name: 'ወይን ጠጅ (Burgundy)', hex: '#7C6640' },
+    { name: 'ወርቃማ (Gold)', hex: '#A88B5C' },
+    { name: 'ዝሆን ጥርስ (Ivory)', hex: '#FBF7F0' },
+  ];
+  const galleryImages = [
+    { url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=800&auto=format&fit=crop', category: 'ቡና ስነ ስርዓት' },
+    { url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=800&auto=format&fit=crop', category: 'ቤተሰብ' },
+    { url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=800&auto=format&fit=crop', category: 'ፎቶ ግራፍ' },
+    { url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=800&auto=format&fit=crop', category: 'ግብዣ' },
+  ];
+  const accommodationsItems = [
+    { name: 'ሸራተን አዲስ (Sheraton Addis)', description: 'ሠርጉ የሚከናወንበት ቦታ — ለእንግዶቻችን ልዩ የተቀናጀ ዋጋ ተይዞላቸዋል፤ ሲይዙ ስማችንን ይጥቀሱ።', address: 'ታይቱ ጎዳና, አዲስ አበባ', mapQuery: 'Sheraton Addis, Addis Ababa', priceRange: 'ከ9,000 ብር / ሌሊት', link: '' },
+    { name: 'ሀያት ርጄንሲ (Hyatt Regency)', description: 'የመልስ (ግብዣ) ሥነ ሥርዓት የሚካሄድበት ቦታ — በአቅራቢያ ማረፍ ለሚፈልጉ እንግዶች ተመራጭ።', address: 'መስቀል አደባባይ, አዲስ አበባ', mapQuery: 'Hyatt Regency Addis Ababa', priceRange: 'ከ7,500 ብር / ሌሊት', link: '' },
+    { name: 'ራዲሰን ብሉ', description: 'ተጨማሪ ምቹ አማራጭ ለሚፈልጉ እንግዶች፣ ከሁለቱም ቦታዎች ቅርብ ርቀት ላይ ይገኛል።', address: 'ካዛንቺስ, አዲስ አበባ', mapQuery: 'Radisson Blu Addis Ababa', priceRange: 'ከ6,200 ብር / ሌሊት', link: '' },
+  ];
+
+  db.prepare(
+    `INSERT INTO site_content
+       (user_id, couple_names, family_line, wedding_date, venue, welcome_message, rsvp_deadline,
+        primary_color, accent_color, story_items, schedule_items, registry_items, dress_colors,
+        gallery_images, accommodations_items, map_query)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    info.lastInsertRowid,
+    'ሊዲያ እና እስራኤል',
+    'ከቤተሰቦቻቸው ጋር በመሆን',
+    '2026-09-20',
+    'ሸራተን አዲስ, አዲስ አበባ',
+    'የልባችንን ደስታ አብረውን እንድታካፍሉን በታላቅ ፍቅርና አክብሮት እንጋብዛችኋለን።',
+    'መስከረም 12',
+    '#4B5240',
+    '#A88B5C',
+    JSON.stringify(storyItems),
+    JSON.stringify(scheduleItems),
+    JSON.stringify(registryItems),
+    JSON.stringify(dressColors),
+    JSON.stringify(galleryImages),
+    JSON.stringify(accommodationsItems),
+    'Sheraton Addis, Addis Ababa'
+  );
+}
+
 module.exports = db;
