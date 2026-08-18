@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT,
   role TEXT NOT NULL DEFAULT 'owner',        -- 'owner' (couple) or 'admin' (super admin)
   site_slug TEXT UNIQUE,
-  plan TEXT,                                  -- 'essential' | 'premium' | 'deluxe'
+  plan TEXT,                                  -- 'full' (single Shimehub plan)
   plan_status TEXT NOT NULL DEFAULT 'inactive', -- 'inactive' | 'active' | 'expired'
   plan_expires_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS site_content (
   registry_items TEXT NOT NULL DEFAULT '[]',
   dress_colors TEXT NOT NULL DEFAULT '[]',
   gallery_images TEXT NOT NULL DEFAULT '[]',
+  accommodations_items TEXT NOT NULL DEFAULT '[]',
+  map_query TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -88,6 +90,8 @@ const migrations = {
   registry_items: `ALTER TABLE site_content ADD COLUMN registry_items TEXT NOT NULL DEFAULT '[]'`,
   dress_colors: `ALTER TABLE site_content ADD COLUMN dress_colors TEXT NOT NULL DEFAULT '[]'`,
   gallery_images: `ALTER TABLE site_content ADD COLUMN gallery_images TEXT NOT NULL DEFAULT '[]'`,
+  accommodations_items: `ALTER TABLE site_content ADD COLUMN accommodations_items TEXT NOT NULL DEFAULT '[]'`,
+  map_query: `ALTER TABLE site_content ADD COLUMN map_query TEXT NOT NULL DEFAULT ''`,
 };
 for (const [col, sql] of Object.entries(migrations)) {
   if (!existingCols.includes(col)) db.exec(sql);

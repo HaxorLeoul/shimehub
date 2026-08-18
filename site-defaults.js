@@ -33,6 +33,14 @@ const DEFAULT_GALLERY_IMAGES = [
   { url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=800&auto=format&fit=crop', category: 'Reception' },
 ];
 
+const DEFAULT_ACCOMMODATIONS_ITEMS = [
+  { name: 'Sheraton Addis', description: 'A short drive from the venue, with a special discounted rate held for our guests — mention our wedding when booking.', address: 'Taitu Street, Addis Ababa', mapQuery: 'Sheraton Addis, Addis Ababa', priceRange: 'From 8,500 ETB / night', link: '' },
+  { name: 'Skylight Hotel', description: 'Right next to the reception venue — the easiest option if you would like to walk over on the day.', address: 'Bole Road, Addis Ababa', mapQuery: 'Skylight Hotel Addis Ababa', priceRange: 'From 6,000 ETB / night', link: '' },
+  { name: 'Hyatt Regency Addis Ababa', description: 'A comfortable option in the city center with easy access to the airport.', address: 'Meskel Square, Addis Ababa', mapQuery: 'Hyatt Regency Addis Ababa', priceRange: 'From 7,200 ETB / night', link: '' },
+];
+
+const DEFAULT_MAP_QUERY = 'Bole Medhanealem Church, Addis Ababa';
+
 module.exports = {
   DEFAULT_FAMILY_LINE: 'Together with their families',
   DEFAULT_RSVP_DEADLINE: 'October 1st',
@@ -41,4 +49,6 @@ module.exports = {
   DEFAULT_REGISTRY_ITEMS,
   DEFAULT_DRESS_COLORS,
   DEFAULT_GALLERY_IMAGES,
+  DEFAULT_ACCOMMODATIONS_ITEMS,
+  DEFAULT_MAP_QUERY,
 };

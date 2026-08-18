@@ -85,8 +85,8 @@ router.post('/clients', requireAdmin, (req, res) => {
 
   db.prepare(
     `INSERT INTO site_content
-       (user_id, couple_names, family_line, rsvp_deadline, story_items, schedule_items, registry_items, dress_colors, gallery_images)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       (user_id, couple_names, family_line, rsvp_deadline, story_items, schedule_items, registry_items, dress_colors, gallery_images, accommodations_items, map_query)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     info.lastInsertRowid,
     coupleNames || 'Our Wedding',
@@ -96,7 +96,9 @@ router.post('/clients', requireAdmin, (req, res) => {
     JSON.stringify(D.DEFAULT_SCHEDULE_ITEMS),
     JSON.stringify(D.DEFAULT_REGISTRY_ITEMS),
     JSON.stringify(D.DEFAULT_DRESS_COLORS),
-    JSON.stringify(D.DEFAULT_GALLERY_IMAGES)
+    JSON.stringify(D.DEFAULT_GALLERY_IMAGES),
+    JSON.stringify(D.DEFAULT_ACCOMMODATIONS_ITEMS),
+    D.DEFAULT_MAP_QUERY
   );
 
   res.status(201).json({

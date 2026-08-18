@@ -4,7 +4,7 @@ const { requireAuth } = require('../middleware');
 
 const router = express.Router();
 
-const JSON_FIELDS = ['story_items', 'schedule_items', 'registry_items', 'dress_colors', 'gallery_images'];
+const JSON_FIELDS = ['story_items', 'schedule_items', 'registry_items', 'dress_colors', 'gallery_images', 'accommodations_items'];
 
 function parseContent(row) {
   if (!row) return row;
@@ -75,6 +75,7 @@ router.put('/content', requireAuth, (req, res) => {
   const {
     coupleNames, familyLine, weddingDate, venue, welcomeMessage, rsvpDeadline,
     primaryColor, accentColor, storyItems, scheduleItems, registryItems, dressColors, galleryImages,
+    accommodationsItems, mapQuery,
   } = req.body || {};
 
   db.prepare(
@@ -92,6 +93,8 @@ router.put('/content', requireAuth, (req, res) => {
        registry_items = COALESCE(?, registry_items),
        dress_colors = COALESCE(?, dress_colors),
        gallery_images = COALESCE(?, gallery_images),
+       accommodations_items = COALESCE(?, accommodations_items),
+       map_query = COALESCE(?, map_query),
        updated_at = datetime('now')
      WHERE user_id = ?`
   ).run(
@@ -101,6 +104,8 @@ router.put('/content', requireAuth, (req, res) => {
     registryItems !== undefined ? JSON.stringify(registryItems) : null,
     dressColors !== undefined ? JSON.stringify(dressColors) : null,
     galleryImages !== undefined ? JSON.stringify(galleryImages) : null,
+    accommodationsItems !== undefined ? JSON.stringify(accommodationsItems) : null,
+    mapQuery !== undefined ? mapQuery : null,
     req.session.userId
   );
   res.json({ ok: true });

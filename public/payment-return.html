@@ -6,16 +6,16 @@
 <title>Confirming Payment | Shimehub</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<script>tailwind.config={theme:{extend:{colors:{emerald:{DEFAULT:'#0F5132',deep:'#0A3B24'},gold:{DEFAULT:'#D4AF37'},ivory:'#FCFBF7'},fontFamily:{serif:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
-<style>body{font-family:'Jost',sans-serif;background:#FCFBF7;} .font-serif{font-family:'Playfair Display',serif;}</style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{paper:'#FBF7F0',ink:'#2B271F',line:'#E4DCC9',taupe:{DEFAULT:'#A88B5C'},sage:{DEFAULT:'#6B7458',deep:'#4B5240'}},fontFamily:{display:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<style>body{font-family:'Jost',sans-serif;background:#FBF7F0;color:#2B271F;} .font-display{font-family:'Playfair Display',serif;}</style>
 </head>
 <body class="min-h-screen flex items-center justify-center px-6">
-  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-gold/20 p-8 text-center">
-    <div id="spinner" class="animate-spin w-10 h-10 border-4 border-emerald border-t-transparent rounded-full mx-auto mb-6"></div>
-    <h1 id="title" class="font-serif text-2xl font-bold text-emerald-deep mb-2">Confirming your payment…</h1>
-    <p id="msg" class="text-charcoal/60 text-sm">Please wait while we verify your transaction with Chapa.</p>
-    <a id="cta" href="/dashboard.html" class="hidden mt-6 inline-block bg-emerald text-ivory font-semibold px-6 py-3 rounded-full hover:bg-emerald-deep">Go to dashboard</a>
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-line p-8 text-center">
+    <div id="spinner" class="animate-spin w-10 h-10 border-4 border-taupe border-t-transparent rounded-full mx-auto mb-6"></div>
+    <h1 id="title" class="font-display text-2xl font-semibold mb-2">Confirming your payment…</h1>
+    <p id="msg" class="text-ink/60 text-sm">Please wait while we verify your transaction with Chapa.</p>
+    <a id="cta" href="/dashboard.html" class="hidden mt-6 inline-block bg-ink text-paper font-medium px-6 py-3 rounded-full hover:bg-sage-deep">Go to dashboard</a>
   </div>
 <script>
 (async () => {
@@ -39,7 +39,7 @@
     spinner.classList.add('hidden'); ctaEl.classList.remove('hidden');
     if (res.ok && data.ok) {
       titleEl.textContent = 'Payment confirmed 🎉';
-      msgEl.textContent = `Your ${data.plan} plan is now active. Your wedding site is live.`;
+      msgEl.textContent = `Your Shimehub Full Access plan is now active. Your wedding site is live.`;
     } else {
       titleEl.textContent = 'Payment not confirmed yet';
       msgEl.textContent = data.error || 'If you completed payment, it may take a moment to confirm — check your dashboard shortly.';

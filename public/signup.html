@@ -7,41 +7,41 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script>tailwind.config={theme:{extend:{colors:{emerald:{DEFAULT:'#0F5132',deep:'#0A3B24'},gold:{DEFAULT:'#D4AF37',dark:'#A8862A'},ivory:'#FCFBF7'},fontFamily:{serif:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
-<style>body{font-family:'Jost',sans-serif;background:#FCFBF7;} .font-serif{font-family:'Playfair Display',serif;}</style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{paper:'#FBF7F0',ink:'#2B271F',line:'#E4DCC9',taupe:{DEFAULT:'#A88B5C',dark:'#7C6640'},sage:{DEFAULT:'#6B7458',deep:'#4B5240'}},fontFamily:{display:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<style>body{font-family:'Jost',sans-serif;background:#FBF7F0;color:#2B271F;} .font-display{font-family:'Playfair Display',serif;}</style>
 </head>
 <body class="min-h-screen flex items-center justify-center px-6 py-12">
 <div class="w-full max-w-md">
   <a href="/" class="flex items-center justify-center gap-2 mb-8">
-    <img src="assets/favicon.svg" class="w-8 h-8" alt="">
-    <span class="font-serif text-xl font-bold text-emerald-deep">Shimehub</span>
+    <img src="assets/favicon.svg" class="w-7 h-7" alt="">
+    <span class="font-display text-xl tracking-wide">Shimehub</span>
   </a>
-  <div class="bg-white rounded-3xl shadow-xl border border-gold/20 p-8">
-    <h1 class="font-serif text-2xl font-bold text-emerald-deep mb-1">Create your account</h1>
-    <p class="text-sm text-charcoal/60 mb-6">Start building your wedding website today.</p>
+  <div class="bg-white rounded-3xl shadow-xl border border-line p-8">
+    <h1 class="font-display text-2xl font-semibold mb-1">Create your account</h1>
+    <p class="text-sm text-ink/60 mb-6">Start building your wedding website today — full access, one simple plan.</p>
 
     <form id="signupForm" class="space-y-4">
       <div>
-        <label class="text-sm font-medium text-charcoal/70">Your name</label>
-        <input required name="fullName" type="text" class="mt-1 w-full border border-gold/30 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald/40" placeholder="Dawit Bekele">
+        <label class="text-sm font-medium text-ink/70">Your name</label>
+        <input required name="fullName" type="text" class="mt-1 w-full border border-line rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-taupe/30" placeholder="Dawit Bekele">
       </div>
       <div>
-        <label class="text-sm font-medium text-charcoal/70">Couple's names (for your site)</label>
-        <input required name="coupleNames" type="text" class="mt-1 w-full border border-gold/30 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald/40" placeholder="Dawit & Selam">
+        <label class="text-sm font-medium text-ink/70">Couple's names (for your site)</label>
+        <input required name="coupleNames" type="text" class="mt-1 w-full border border-line rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-taupe/30" placeholder="Dawit & Selam">
       </div>
       <div>
-        <label class="text-sm font-medium text-charcoal/70">Email</label>
-        <input required name="email" type="email" class="mt-1 w-full border border-gold/30 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald/40" placeholder="you@example.com">
+        <label class="text-sm font-medium text-ink/70">Email</label>
+        <input required name="email" type="email" class="mt-1 w-full border border-line rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-taupe/30" placeholder="you@example.com">
       </div>
       <div>
-        <label class="text-sm font-medium text-charcoal/70">Password</label>
-        <input required name="password" type="password" minlength="6" class="mt-1 w-full border border-gold/30 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald/40" placeholder="At least 6 characters">
+        <label class="text-sm font-medium text-ink/70">Password</label>
+        <input required name="password" type="password" minlength="6" class="mt-1 w-full border border-line rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-taupe/30" placeholder="At least 6 characters">
       </div>
-      <p id="errorMsg" class="text-sm text-burgundy hidden"></p>
-      <button type="submit" class="w-full bg-emerald text-ivory font-semibold py-3 rounded-full hover:bg-emerald-deep transition">Create account</button>
+      <p id="errorMsg" class="text-sm text-red-700 hidden"></p>
+      <button type="submit" class="w-full bg-ink text-paper font-medium py-3 rounded-full hover:bg-sage-deep transition">Create account</button>
     </form>
-    <p class="text-sm text-center text-charcoal/60 mt-6">Already have an account? <a href="/login.html" class="text-emerald font-medium hover:underline">Log in</a></p>
+    <p class="text-sm text-center text-ink/60 mt-6">Already have an account? <a href="/login.html" class="text-taupe-dark font-medium hover:underline">Log in</a></p>
   </div>
 </div>
 

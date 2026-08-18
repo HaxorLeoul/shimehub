@@ -8,26 +8,33 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script>tailwind.config={theme:{extend:{colors:{emerald:{DEFAULT:'#0F5132',deep:'#0A3B24'},gold:{DEFAULT:'#D4AF37',dark:'#A8862A'},ivory:'#FCFBF7',burgundy:{DEFAULT:'#7B1E3A'}},fontFamily:{serif:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
-<style>body{font-family:'Jost',sans-serif;background:#FCFBF7;} .font-serif{font-family:'Playfair Display',serif;} [x-cloak]{display:none!important;} .tab-active{background:#0F5132;color:#FCFBF7;}</style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{paper:'#FBF7F0',ink:'#2B271F',line:'#E4DCC9',taupe:{DEFAULT:'#A88B5C',dark:'#7C6640'},sage:{DEFAULT:'#6B7458',deep:'#4B5240'},blush:'#C98A7A'},fontFamily:{display:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<style>
+  body{font-family:'Jost',sans-serif;background:#FBF7F0;color:#2B271F;}
+  .font-display{font-family:'Playfair Display',serif;}
+  [x-cloak]{display:none!important;}
+  .tab-active{background:#2B271F;color:#FBF7F0;border-color:#2B271F;}
+  .card{background:#fff;border:1px solid #E4DCC9;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:#A88B5C;}
+</style>
 </head>
-<body class="text-charcoal" x-cloak>
+<body class="text-ink" x-cloak>
 
 <!-- Login gate -->
 <template x-if="!authed">
   <div class="min-h-screen flex items-center justify-center px-6">
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-gold/20 p-8">
+    <div class="w-full max-w-sm card rounded-3xl shadow-xl p-8">
       <div class="flex items-center gap-2 justify-center mb-6">
-        <img src="assets/favicon.svg" class="w-8 h-8"><span class="font-serif text-xl font-bold text-emerald-deep">Shimehub Admin</span>
+        <img src="assets/favicon.svg" class="w-8 h-8"><span class="font-display text-xl font-semibold">Shimehub Admin</span>
       </div>
       <form @submit.prevent="login()" class="space-y-4">
-        <input required x-model="loginForm.email" type="email" placeholder="Admin email" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
-        <input required x-model="loginForm.password" type="password" placeholder="Password" class="w-full border border-gold/30 rounded-xl px-4 py-2.5">
+        <input required x-model="loginForm.email" type="email" placeholder="Admin email" class="w-full border border-line rounded-xl px-4 py-2.5">
+        <input required x-model="loginForm.password" type="password" placeholder="Password" class="w-full border border-line rounded-xl px-4 py-2.5">
         <p x-show="loginError" x-text="loginError" class="text-red-700 text-sm"></p>
-        <button class="w-full bg-emerald text-ivory font-semibold py-3 rounded-full hover:bg-emerald-deep">Log in</button>
+        <button class="w-full bg-ink text-paper font-medium py-3 rounded-full hover:bg-sage-deep">Log in</button>
       </form>
-      <p class="text-xs text-charcoal/40 mt-6 text-center">Default demo admin: admin@shimehub.et / shime2026admin — change this immediately in production.</p>
+      <p class="text-xs text-ink/40 mt-6 text-center">Default demo admin: admin@shimehub.et / shime2026admin — change this immediately in production.</p>
     </div>
   </div>
 </template>
@@ -35,102 +42,105 @@
 <!-- Admin dashboard -->
 <template x-if="authed">
 <div>
-  <header class="bg-emerald-deep text-ivory">
+  <header class="bg-ink text-paper">
     <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-      <span class="font-serif text-lg font-bold">Shimehub Admin</span>
-      <button @click="logout()" class="bg-ivory/10 hover:bg-ivory/20 px-4 py-2 rounded-full text-sm">Log out</button>
+      <span class="font-display text-lg tracking-wide">Shimehub Admin</span>
+      <button @click="logout()" class="border border-paper/30 hover:bg-paper/10 px-4 py-2 rounded-full text-xs uppercase tracking-widest">Log out</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-6 py-8">
     <div class="flex gap-2 mb-8 flex-wrap">
-      <button @click="tab='overview'" :class="tab==='overview' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Overview</button>
-      <button @click="tab='clients'" :class="tab==='clients' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Clients</button>
-      <button @click="tab='payments'" :class="tab==='payments' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payments</button>
-      <button @click="tab='settings'" :class="tab==='settings' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-emerald/20">Payment Settings</button>
+      <button @click="tab='overview'" :class="tab==='overview' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Overview</button>
+      <button @click="tab='clients'" :class="tab==='clients' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Clients</button>
+      <button @click="tab='payments'" :class="tab==='payments' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Payments</button>
+      <button @click="tab='settings'" :class="tab==='settings' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Payment Settings</button>
     </div>
 
     <!-- Overview -->
     <section x-show="tab==='overview'" class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
-      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Couples</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.totalUsers ?? '—'"></p></div>
-      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Active Subscriptions</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.activeSubs ?? '—'"></p></div>
-      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Revenue (ETB)</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="(stats.revenue ?? 0).toLocaleString()"></p></div>
-      <div class="bg-white rounded-2xl border border-gold/20 p-6"><p class="text-xs text-charcoal/50 uppercase tracking-wide">Total RSVPs</p><p class="font-serif text-3xl font-bold text-emerald-deep mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
+      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Couples</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalUsers ?? '—'"></p></div>
+      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Active Subscriptions</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.activeSubs ?? '—'"></p></div>
+      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Revenue (ETB)</p><p class="font-display text-3xl font-semibold mt-1" x-text="(stats.revenue ?? 0).toLocaleString()"></p></div>
+      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Total RSVPs</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
+      <div class="card rounded-2xl p-6 sm:col-span-2 md:col-span-4">
+        <p class="text-xs text-ink/50 uppercase tracking-wide">Plan</p>
+        <p class="font-display text-xl font-semibold mt-1" x-text="(plan?.name || 'Shimehub Full Access') + ' — ' + (plan?.amount?.toLocaleString() || '25,000') + ' ETB / year'"></p>
+        <p class="text-sm text-ink/50 mt-1">Every client gets full access to every feature — there are no tiers or upsells.</p>
+      </div>
     </section>
 
     <!-- Clients -->
     <section x-show="tab==='clients'">
       <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <h2 class="font-serif text-xl font-bold text-emerald-deep">Clients</h2>
-        <button @click="openAddClient()" class="bg-emerald text-ivory font-semibold px-5 py-2.5 rounded-full hover:bg-emerald-deep text-sm"><i class="fa-solid fa-plus mr-1"></i> Add client</button>
+        <h2 class="font-display text-xl font-semibold">Clients</h2>
+        <button @click="openAddClient()" class="bg-ink text-paper font-medium px-5 py-2.5 rounded-full hover:bg-sage-deep text-sm"><i class="fa-solid fa-plus mr-1"></i> Add client</button>
       </div>
 
-      <div class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+      <div class="card rounded-2xl overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Plan</th><th class="p-3">Status</th><th class="p-3">Expires</th><th class="p-3">Joined</th><th class="p-3">Actions</th></tr></thead>
+          <thead class="bg-paper text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Status</th><th class="p-3">Expires</th><th class="p-3">Joined</th><th class="p-3">Actions</th></tr></thead>
           <tbody>
             <template x-for="u in users" :key="u.id">
-              <tr class="border-t border-gold/10 align-top">
+              <tr class="border-t border-line align-top">
                 <td class="p-3" x-text="u.email"></td>
                 <td class="p-3" x-text="u.full_name || '—'"></td>
-                <td class="p-3"><a :href="'/w/'+u.site_slug" target="_blank" class="text-emerald underline" x-text="u.site_slug"></a></td>
-                <td class="p-3" x-text="u.plan || '—'"></td>
+                <td class="p-3"><a :href="'/w/'+u.site_slug" target="_blank" class="text-taupe-dark underline" x-text="u.site_slug"></a></td>
                 <td class="p-3">
-                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" :class="u.plan_status==='active' ? 'bg-emerald/10 text-emerald' : (u.plan_status==='expired' ? 'bg-burgundy/10 text-burgundy' : 'bg-charcoal/5 text-charcoal/50')" x-text="u.plan_status"></span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" :class="u.plan_status==='active' ? 'bg-sage/10 text-sage-deep' : (u.plan_status==='expired' ? 'bg-blush/10 text-blush' : 'bg-ink/5 text-ink/50')" x-text="u.plan_status==='active' ? 'Full access' : u.plan_status"></span>
                 </td>
-                <td class="p-3 text-charcoal/50" x-text="u.plan_expires_at ? new Date(u.plan_expires_at).toLocaleDateString() : '—'"></td>
-                <td class="p-3 text-charcoal/50" x-text="new Date(u.created_at).toLocaleDateString()"></td>
+                <td class="p-3 text-ink/50" x-text="u.plan_expires_at ? new Date(u.plan_expires_at).toLocaleDateString() : '—'"></td>
+                <td class="p-3 text-ink/50" x-text="new Date(u.created_at).toLocaleDateString()"></td>
                 <td class="p-3">
                   <div class="flex flex-wrap gap-2">
-                    <button @click="openEditClient(u)" class="text-emerald hover:underline text-xs font-semibold">Edit</button>
-                    <button @click="extendClient(u)" class="text-gold-dark hover:underline text-xs font-semibold">+1yr</button>
-                    <button @click="resetPassword(u)" class="text-charcoal/60 hover:underline text-xs font-semibold">Reset pwd</button>
-                    <button @click="deleteClient(u)" class="text-burgundy hover:underline text-xs font-semibold">Delete</button>
+                    <button @click="openEditClient(u)" class="text-sage-deep hover:underline text-xs font-semibold">Edit</button>
+                    <button @click="extendClient(u)" class="text-taupe-dark hover:underline text-xs font-semibold">+1yr</button>
+                    <button @click="resetPassword(u)" class="text-ink/60 hover:underline text-xs font-semibold">Reset pwd</button>
+                    <button @click="deleteClient(u)" class="text-blush hover:underline text-xs font-semibold">Delete</button>
                   </div>
                 </td>
               </tr>
             </template>
-            <tr x-show="users.length===0"><td colspan="8" class="p-6 text-center text-charcoal/40">No clients yet — click "Add client" to create one.</td></tr>
+            <tr x-show="users.length===0"><td colspan="7" class="p-6 text-center text-ink/40">No clients yet — click "Add client" to create one.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <!-- Payments -->
-    <section x-show="tab==='payments'" class="bg-white rounded-2xl border border-gold/20 overflow-x-auto">
+    <section x-show="tab==='payments'" class="card rounded-2xl overflow-x-auto">
       <table class="w-full text-sm">
-        <thead class="bg-emerald/5 text-left"><tr><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Ref</th><th class="p-3">Date</th></tr></thead>
+        <thead class="bg-paper text-left"><tr><th class="p-3">Email</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Ref</th><th class="p-3">Date</th></tr></thead>
         <tbody>
           <template x-for="p in payments" :key="p.id">
-            <tr class="border-t border-gold/10">
+            <tr class="border-t border-line">
               <td class="p-3" x-text="p.email"></td>
-              <td class="p-3" x-text="p.plan"></td>
               <td class="p-3" x-text="p.amount.toLocaleString() + ' ETB'"></td>
-              <td class="p-3"><span :class="p.status==='success' ? 'text-emerald' : (p.status==='failed' ? 'text-burgundy' : 'text-gold-dark')" x-text="p.status"></span></td>
-              <td class="p-3 text-xs text-charcoal/40" x-text="p.tx_ref"></td>
-              <td class="p-3 text-charcoal/50" x-text="new Date(p.created_at).toLocaleDateString()"></td>
+              <td class="p-3"><span :class="p.status==='success' ? 'text-sage-deep' : (p.status==='failed' ? 'text-blush' : 'text-taupe-dark')" x-text="p.status"></span></td>
+              <td class="p-3 text-xs text-ink/40" x-text="p.tx_ref"></td>
+              <td class="p-3 text-ink/50" x-text="new Date(p.created_at).toLocaleDateString()"></td>
             </tr>
           </template>
-          <tr x-show="payments.length===0"><td colspan="6" class="p-6 text-center text-charcoal/40">No payments yet.</td></tr>
+          <tr x-show="payments.length===0"><td colspan="5" class="p-6 text-center text-ink/40">No payments yet.</td></tr>
         </tbody>
       </table>
     </section>
 
     <!-- Payment settings -->
-    <section x-show="tab==='settings'" class="bg-white rounded-2xl border border-gold/20 p-6 max-w-xl">
-      <h2 class="font-serif text-xl font-bold text-emerald-deep mb-2">Chapa payment settings</h2>
-      <p class="text-sm text-charcoal/60 mb-4">
+    <section x-show="tab==='settings'" class="card rounded-2xl p-6 max-w-xl">
+      <h2 class="font-display text-xl font-semibold mb-2">Chapa payment settings</h2>
+      <p class="text-sm text-ink/60 mb-4">
         Enter your Chapa <strong>secret key</strong> (from your Chapa merchant dashboard). It is stored securely on the
         server and used to create and verify checkouts — it is never exposed to the browser.
       </p>
       <p class="text-sm mb-4" x-show="settings.chapaSecretKeySet">
-        Current key: <code class="bg-emerald/5 px-2 py-1 rounded" x-text="settings.chapaSecretKeyPreview"></code>
+        Current key: <code class="bg-paper px-2 py-1 rounded" x-text="settings.chapaSecretKeyPreview"></code>
       </p>
-      <p class="text-sm text-gold-dark mb-4" x-show="!settings.chapaSecretKeySet">No Chapa secret key configured yet — subscription checkout will not work until you add one.</p>
+      <p class="text-sm text-taupe-dark mb-4" x-show="!settings.chapaSecretKeySet">No Chapa secret key configured yet — subscription checkout will not work until you add one.</p>
       <form @submit.prevent="saveKey()" class="space-y-3">
-        <input x-model="newKey" type="text" placeholder="CHASECK_TEST-xxxxxxxxxxxx or CHASECK-xxxxxxxxxxxx" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 font-mono text-sm">
-        <button class="bg-emerald text-ivory font-semibold px-6 py-2.5 rounded-full hover:bg-emerald-deep">Save key</button>
-        <span x-show="keySaved" class="text-emerald text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
+        <input x-model="newKey" type="text" placeholder="CHASECK_TEST-xxxxxxxxxxxx or CHASECK-xxxxxxxxxxxx" class="w-full border border-line rounded-xl px-4 py-2.5 font-mono text-sm">
+        <button class="bg-ink text-paper font-medium px-6 py-2.5 rounded-full hover:bg-sage-deep">Save key</button>
+        <span x-show="keySaved" class="text-sage-deep text-sm ml-2"><i class="fa-solid fa-check"></i> Saved</span>
       </form>
     </section>
   </main>
@@ -138,70 +148,65 @@
 </template>
 
 <!-- Add / Edit client modal -->
-<div x-show="clientModal.open" x-cloak class="fixed inset-0 z-[200] bg-charcoal/50 flex items-center justify-center p-4" @keydown.escape.window="clientModal.open=false">
+<div x-show="clientModal.open" x-cloak class="fixed inset-0 z-[200] bg-ink/50 flex items-center justify-center p-4" @keydown.escape.window="clientModal.open=false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto" @click.outside="clientModal.open=false">
-    <h3 class="font-serif text-xl font-bold text-emerald-deep mb-4" x-text="clientModal.editingId ? 'Edit client' : 'Add new client'"></h3>
+    <h3 class="font-display text-xl font-semibold mb-4" x-text="clientModal.editingId ? 'Edit client' : 'Add new client'"></h3>
     <form @submit.prevent="submitClient()" class="space-y-3">
       <div>
-        <label class="text-xs font-semibold text-charcoal/60">Email</label>
-        <input required :disabled="!!clientModal.editingId" type="email" x-model="clientModal.form.email" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1 disabled:bg-charcoal/5">
+        <label class="text-xs font-semibold text-ink/60">Email</label>
+        <input required :disabled="!!clientModal.editingId" type="email" x-model="clientModal.form.email" class="w-full border border-line rounded-xl px-4 py-2.5 mt-1 disabled:bg-ink/5">
       </div>
       <div x-show="!clientModal.editingId">
-        <label class="text-xs font-semibold text-charcoal/60">Temporary password (leave blank to auto-generate)</label>
-        <input type="text" x-model="clientModal.form.password" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+        <label class="text-xs font-semibold text-ink/60">Temporary password (leave blank to auto-generate)</label>
+        <input type="text" x-model="clientModal.form.password" class="w-full border border-line rounded-xl px-4 py-2.5 mt-1">
       </div>
       <div>
-        <label class="text-xs font-semibold text-charcoal/60">Client full name</label>
-        <input type="text" x-model="clientModal.form.fullName" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+        <label class="text-xs font-semibold text-ink/60">Client full name</label>
+        <input type="text" x-model="clientModal.form.fullName" class="w-full border border-line rounded-xl px-4 py-2.5 mt-1">
       </div>
       <div>
-        <label class="text-xs font-semibold text-charcoal/60">Couple names (shown on site)</label>
-        <input type="text" x-model="clientModal.form.coupleNames" placeholder="e.g. Dawit & Selam" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
+        <label class="text-xs font-semibold text-ink/60">Couple names (shown on site)</label>
+        <input type="text" x-model="clientModal.form.coupleNames" placeholder="e.g. Dawit & Selam" class="w-full border border-line rounded-xl px-4 py-2.5 mt-1">
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="card rounded-xl p-3 flex items-center justify-between">
         <div>
-          <label class="text-xs font-semibold text-charcoal/60">Plan</label>
-          <select x-model="clientModal.form.plan" class="w-full border border-gold/30 rounded-xl px-4 py-2.5 mt-1">
-            <option value="">No plan</option>
-            <template x-for="p in plans" :key="p.key"><option :value="p.key" x-text="p.name + ' — ' + p.amount.toLocaleString() + ' ETB'"></option></template>
-          </select>
+          <p class="text-sm font-medium" x-text="(plan?.name || 'Shimehub Full Access')"></p>
+          <p class="text-xs text-ink/50" x-text="(plan?.amount?.toLocaleString() || '25,000') + ' ETB / year — full access to every feature'"></p>
         </div>
-        <div class="flex items-end pb-2.5">
-          <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" x-model="clientModal.form.activate"> Activate now (1 year)
-          </label>
-        </div>
+        <label class="flex items-center gap-2 text-sm flex-shrink-0 ml-3">
+          <input type="checkbox" x-model="clientModal.form.activate"> Activate now
+        </label>
       </div>
       <p x-show="clientModal.error" x-text="clientModal.error" class="text-red-700 text-sm"></p>
       <div class="flex gap-3 pt-2">
-        <button type="button" @click="clientModal.open=false" class="flex-1 border border-charcoal/20 rounded-full py-2.5 font-semibold text-sm">Cancel</button>
-        <button class="flex-1 bg-emerald text-ivory rounded-full py-2.5 font-semibold text-sm hover:bg-emerald-deep" x-text="clientModal.editingId ? 'Save changes' : 'Create client'"></button>
+        <button type="button" @click="clientModal.open=false" class="flex-1 border border-ink/20 rounded-full py-2.5 font-medium text-sm">Cancel</button>
+        <button class="flex-1 bg-ink text-paper rounded-full py-2.5 font-medium text-sm hover:bg-sage-deep" x-text="clientModal.editingId ? 'Save changes' : 'Create client'"></button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- Temp password reveal modal -->
-<div x-show="tempPasswordModal.open" x-cloak class="fixed inset-0 z-[210] bg-charcoal/50 flex items-center justify-center p-4">
+<div x-show="tempPasswordModal.open" x-cloak class="fixed inset-0 z-[210] bg-ink/50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
-    <i class="fa-solid fa-key text-3xl text-gold mb-3"></i>
-    <h3 class="font-serif text-lg font-bold text-emerald-deep mb-2">Share this password with the client</h3>
-    <p class="text-charcoal/60 text-sm mb-4">It's shown only once — copy it now.</p>
-    <code class="block bg-emerald/5 rounded-xl px-4 py-3 text-lg font-mono select-all mb-4" x-text="tempPasswordModal.value"></code>
-    <button @click="tempPasswordModal.open=false" class="bg-emerald text-ivory rounded-full px-6 py-2.5 font-semibold text-sm hover:bg-emerald-deep">Done</button>
+    <i class="fa-solid fa-key text-3xl text-taupe mb-3"></i>
+    <h3 class="font-display text-lg font-semibold mb-2">Share this password with the client</h3>
+    <p class="text-ink/60 text-sm mb-4">It's shown only once — copy it now.</p>
+    <code class="block bg-paper rounded-xl px-4 py-3 text-lg font-mono select-all mb-4" x-text="tempPasswordModal.value"></code>
+    <button @click="tempPasswordModal.open=false" class="bg-ink text-paper rounded-full px-6 py-2.5 font-medium text-sm hover:bg-sage-deep">Done</button>
   </div>
 </div>
 
 <!-- Toast -->
-<div x-show="toast" x-cloak x-text="toast" class="fixed bottom-6 right-6 bg-emerald-deep text-ivory px-5 py-3 rounded-xl shadow-xl text-sm z-[220]"></div>
+<div x-show="toast" x-cloak x-text="toast" class="fixed bottom-6 right-6 bg-ink text-paper px-5 py-3 rounded-xl shadow-xl text-sm z-[220]"></div>
 
 <script>
 function adminApp(){
   return {
     authed: false, tab: 'overview', loginForm: {email:'',password:''}, loginError: '',
     stats: {}, users: [], payments: [], settings: {}, newKey: '', keySaved: false,
-    plans: [], toast: '',
-    clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'', activate:false } },
+    plan: null, toast: '',
+    clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'full', activate:false } },
     tempPasswordModal: { open:false, value:'' },
 
     async init(){
@@ -233,7 +238,8 @@ function adminApp(){
       this.users = (await usersR.json()).users;
       this.payments = (await paymentsR.json()).payments;
       this.settings = await settingsR.json();
-      this.plans = (await plansR.json()).plans;
+      const plans = (await plansR.json()).plans;
+      this.plan = plans[0];
     },
     async saveKey(){
       if (!this.newKey.trim()) return;
@@ -242,10 +248,10 @@ function adminApp(){
     },
 
     openAddClient(){
-      this.clientModal = { open:true, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'', activate:false } };
+      this.clientModal = { open:true, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'full', activate:false } };
     },
     openEditClient(u){
-      this.clientModal = { open:true, editingId:u.id, error:'', form: { email:u.email, password:'', fullName:u.full_name||'', coupleNames:'', plan:u.plan||'', activate:u.plan_status==='active' } };
+      this.clientModal = { open:true, editingId:u.id, error:'', form: { email:u.email, password:'', fullName:u.full_name||'', coupleNames:'', plan:'full', activate:u.plan_status==='active' } };
     },
     async submitClient(){
       this.clientModal.error = '';
