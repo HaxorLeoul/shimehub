@@ -159,3 +159,17 @@ Nginx, etc.) — this needs a real Node process, not a static host, because
 the Chapa secret key and RSVP/guest-book data live server-side. Point the
 platform's start command at `npm start` and set the environment variables
 from `.env.example`.
+
+## Keeping data on Render free (no disk)
+
+Render's free plan wipes the disk on every deploy and restart. Shimehub therefore
+backs up `shimehub.db` to S3-compatible storage (Cloudflare R2, Backblaze B2, AWS S3...):
+
+- On boot, if there is no local database, the latest backup is downloaded first.
+  If a backup exists but can't be read, the server refuses to start rather than
+  begin empty and overwrite good data.
+- About 8 seconds after any change (signup, RSVP, guest book, payment...) a
+  consistent snapshot is uploaded. A 5-minute timer retries failures and the
+  app also uploads on shutdown.
+- Set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` in Render → Environment.
+- Logged-in sessions are kept in memory, so everyone has to sign in again after a restart. Data is not affected.

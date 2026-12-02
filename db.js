@@ -2,7 +2,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const db = new Database(path.join(__dirname, 'shimehub.db'));
+const db = new Database(process.env.DB_PATH || path.join(__dirname, 'shimehub.db'));
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 

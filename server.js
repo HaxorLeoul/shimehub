@@ -3,6 +3,12 @@ const express = require('express');
 const session = require('express-session');
 const path = require('path');
 
+const backup = require('./backup');
+
+async function main() {
+// Restore the database from cloud storage BEFORE anything opens it.
+await backup.restore();
+
 const authRoutes = require('./routes/auth');
 const subscriptionRoutes = require('./routes/subscription');
 const siteRoutes = require('./routes/site');
@@ -14,6 +20,7 @@ const PORT = process.env.PORT || 3000;
 app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(backup.trackWrites);
 
 app.use(
   session({
@@ -51,4 +58,8 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`Shimehub server running on http://localhost:${PORT}`);
+  backup.start();
 });
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
