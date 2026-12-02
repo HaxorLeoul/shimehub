@@ -2,183 +2,200 @@
 <html lang="en" x-data="weddingSite()" x-init="init()" :lang="lang">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title id="pageTitle">Wedding | Shimehub</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+Ethiopic:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+Ethiopic:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>
 tailwind.config = { theme: { extend: {
-  colors: { paper:'#FBF7F0', ink:'#2B271F', line:'#E4DCC9', taupe:{DEFAULT:'#A88B5C',dark:'#7C6640',light:'#D9C79C'}, sage:{DEFAULT:'#6B7458',deep:'#4B5240'}, blush:'#C98A7A' },
-  fontFamily: { display:['"Playfair Display"','serif'], serif:['"Cormorant Garamond"','serif'], amharic:['"Noto Serif Ethiopic"','serif'], sans:['"Jost"','sans-serif'] }
+  colors: { ink:'#1F1D1A', mute:'#6F6A63', surface:'#F7F5F1', line:'#E8E4DD' },
+  fontFamily: { serif:['"Cormorant Garamond"','serif'], amharic:['"Noto Serif Ethiopic"','serif'], sans:['"Jost"','sans-serif'] }
 }}}
 </script>
 <style>
-  html{scroll-behavior:smooth;} body{background:#FBF7F0;font-family:'Jost',sans-serif;color:#2B271F;}
+  :root{ --primary:#0f6b4f; --accent:#c9a24b; }
+  html{scroll-behavior:smooth;scroll-padding-top:72px;}
+  body{background:#fff;font-family:'Jost',sans-serif;color:#1F1D1A;-webkit-font-smoothing:antialiased;}
   [x-cloak]{display:none!important;}
-  .font-display{font-family:'Playfair Display',serif;} [lang="am"] .font-display, .amh{font-family:'Noto Serif Ethiopic',serif;}
-  .eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:.68rem;font-weight:500;color:#A88B5C;}
-  .hairline{height:1px;background:#E4DCC9;}
-  .rule{width:44px;height:1px;background:#A88B5C;margin:14px auto;}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .serif,h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;}
+  [lang="am"] .serif,[lang="am"] h1,[lang="am"] h2,[lang="am"] h3,[lang="am"] h4{font-family:'Noto Serif Ethiopic',serif;}
+  .eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:.7rem;font-weight:500;color:var(--accent);}
+  .title{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:400;line-height:1.1;letter-spacing:.01em;}
+  .tick{width:40px;height:2px;background:var(--accent);margin:22px auto 0;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:.9rem 2rem;font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:all .25s;}
+  .btn-primary{background:var(--primary);color:#fff;border:1px solid var(--primary);}
+  .btn-primary:hover{filter:brightness(.88);}
+  .btn-ghost{border:1px solid currentColor;}
+  .btn-ghost:hover{background:#fff;color:#1F1D1A;}
+  .card{background:#fff;border:1px solid #E8E4DD;border-radius:14px;}
+  .field{width:100%;border:1px solid #D9D4CB;border-radius:10px;padding:.8rem 1rem;background:#fff;transition:border-color .2s;}
+  .field:focus{outline:none;border-color:var(--primary);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   .fade-up{animation:fadeUp 1.1s ease both;}
-  .glass{background:rgba(251,247,240,0.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
-  .card{background:#fff;border:1px solid #E4DCC9;}
-  .btn-line{border:1px solid #2B271F;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;font-weight:500;}
-  .btn-solid{background:#4B5240;color:#FBF7F0;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;font-weight:500;}
-  .btn-solid:hover{background:#2B271F;}
-  .btn-line:hover{background:#2B271F;color:#FBF7F0;}
+  .tile img{transition:transform .8s ease;} .tile:hover img{transform:scale(1.05);}
+  .navlink{position:relative;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;}
+  .navlink::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .25s;}
+  .navlink:hover::after{transform:scaleX(1);}
 </style>
 </head>
-<body class="text-ink" x-cloak>
+<body x-cloak>
 
 <template x-if="loadError">
   <div class="min-h-screen flex items-center justify-center px-6 text-center">
     <div>
       <p class="eyebrow mb-3">Shimehub</p>
-      <h1 class="font-display text-3xl font-semibold mb-3">This site isn't available</h1>
-      <p class="text-ink/60" x-text="loadError"></p>
+      <h1 class="text-4xl mb-3">This site isn't available</h1>
+      <p class="text-mute" x-text="loadError"></p>
     </div>
   </div>
 </template>
 
 <template x-if="!loadError">
-<div>
-  <!-- Nav -->
-  <header class="sticky top-0 z-40 glass">
-    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-      <span class="font-display text-lg tracking-wide" x-text="content.couple_names"></span>
-      <div class="flex items-center gap-5">
-        <nav class="hidden lg:flex gap-7 text-[.72rem] uppercase tracking-[.18em] text-ink/70">
-          <a href="#story" class="hover:text-taupe-dark" x-text="t('story')"></a>
-          <a href="#schedule" class="hover:text-taupe-dark" x-text="t('schedule')"></a>
-          <a href="#stay" class="hover:text-taupe-dark" x-text="t('stay')"></a>
-          <a href="#registry" class="hover:text-taupe-dark" x-text="t('registry')"></a>
-          <a href="#gallery" class="hover:text-taupe-dark" x-text="t('gallery')"></a>
-          <a href="#rsvp" class="hover:text-taupe-dark" x-text="t('rsvp')"></a>
+<div :style="'--primary:'+(content.primary_color||'#0f6b4f')+';--accent:'+(content.accent_color||'#c9a24b')">
+
+  <!-- Header -->
+  <header class="fixed top-0 inset-x-0 z-40 transition-all duration-300" :class="scrolled || menuOpen ? 'bg-white text-ink border-b border-line' : 'text-white'">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 h-[68px] flex items-center justify-between">
+      <a href="#top" class="serif text-2xl tracking-wide" x-text="content.couple_names"></a>
+      <div class="flex items-center gap-6">
+        <nav class="hidden lg:flex items-center gap-8">
+          <template x-for="l in navLinks" :key="l.key"><a :href="l.href" class="navlink" x-text="t(l.key)"></a></template>
         </nav>
-        <button @click="lang = lang==='en' ? 'am' : 'en'" class="text-[.68rem] tracking-widest font-medium border border-ink/20 rounded-full px-3 py-1.5 hover:bg-ink hover:text-paper transition">
+        <button @click="lang = lang==='en' ? 'am' : 'en'" class="text-[.7rem] tracking-widest font-medium border border-current rounded-full px-3.5 py-1.5 opacity-90 hover:opacity-100">
           <span x-text="lang==='en' ? 'አማርኛ' : 'ENGLISH'"></span>
         </button>
+        <button class="lg:hidden text-xl w-9 h-9 flex items-center justify-center" @click="menuOpen=!menuOpen" aria-label="Menu"><i class="fa-solid" :class="menuOpen ? 'fa-xmark' : 'fa-bars'"></i></button>
       </div>
     </div>
-    <div class="hairline"></div>
   </header>
 
-  <!-- Hero -->
-  <section class="relative min-h-[86vh] flex items-center justify-center text-center px-6 overflow-hidden">
-    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="">
-    <div class="absolute inset-0 bg-ink/45"></div>
-    <div class="relative z-10 fade-up text-paper">
-      <p class="eyebrow !text-paper/80 mb-4" x-text="content.family_line"></p>
-      <h1 class="font-display text-5xl md:text-7xl font-medium tracking-wide" x-text="content.couple_names"></h1>
-      <div class="rule !bg-paper/60"></div>
-      <p class="mt-2 text-paper/90 max-w-xl mx-auto font-serif text-lg italic" x-text="t('requestPleasure')"></p>
-      <p class="mt-4 text-paper/70 text-sm tracking-wide" x-text="formattedDate"></p>
+  <!-- Mobile menu -->
+  <div x-show="menuOpen" x-transition.opacity class="fixed inset-0 z-30 bg-white pt-[68px] lg:hidden">
+    <nav class="h-full flex flex-col items-center justify-center gap-7 pb-16">
+      <template x-for="l in navLinks" :key="l.key"><a :href="l.href" @click="menuOpen=false" class="serif text-4xl" x-text="t(l.key)"></a></template>
+    </nav>
+  </div>
 
-      <div class="mt-10 flex justify-center gap-3 md:gap-6" x-show="countdown">
+  <main id="top">
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center justify-center text-center px-6 overflow-hidden text-white">
+    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="">
+    <div class="absolute inset-0" style="background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,.25) 45%,rgba(0,0,0,.6))"></div>
+    <div class="relative z-10 fade-up max-w-3xl pt-16">
+      <p class="eyebrow !text-white/85 mb-6" x-text="content.family_line"></p>
+      <h1 class="text-6xl md:text-8xl font-light leading-[1.02]" x-text="content.couple_names"></h1>
+      <p class="mt-7 text-lg md:text-xl tracking-wide" x-text="formattedDate"></p>
+      <p class="mt-1 text-white/80 text-sm tracking-[.2em] uppercase" x-text="content.venue"></p>
+
+      <div class="mt-10 flex justify-center gap-6 md:gap-10" x-show="countdown">
         <template x-for="unit in ['days','hours','minutes','seconds']" :key="unit">
-          <div class="border border-paper/30 px-4 py-3 min-w-[68px]">
-            <p class="font-display text-2xl md:text-3xl font-medium" x-text="countdown?.[unit] ?? '--'"></p>
-            <p class="text-[9px] tracking-[.2em] text-paper/70 uppercase mt-1" x-text="t(unit)"></p>
+          <div>
+            <p class="serif text-4xl md:text-5xl font-light" x-text="countdown?.[unit] ?? '--'"></p>
+            <p class="text-[.62rem] tracking-[.25em] uppercase text-white/75 mt-1" x-text="t(unit)"></p>
           </div>
         </template>
       </div>
-      <div class="mt-10 flex flex-wrap justify-center gap-4">
-        <a href="#rsvp" class="btn-solid inline-block px-8 py-3.5" x-text="t('rsvpNow')"></a>
-        <a href="#schedule" class="btn-line !border-paper/50 !text-paper inline-block px-8 py-3.5" x-text="t('viewSchedule')"></a>
+      <div class="mt-11 flex flex-wrap justify-center gap-4">
+        <a href="#rsvp" class="btn btn-primary" x-text="t('rsvpNow')"></a>
+        <a href="#schedule" class="btn btn-ghost" x-text="t('viewSchedule')"></a>
       </div>
     </div>
+    <a href="#welcome" class="absolute bottom-7 left-1/2 -translate-x-1/2 text-white/80 animate-bounce"><i class="fa-solid fa-chevron-down"></i></a>
   </section>
 
   <!-- Welcome -->
-  <section class="max-w-2xl mx-auto px-6 py-20 text-center">
-    <p class="eyebrow mb-4" x-text="t('welcome')"></p>
-    <p class="font-serif text-2xl md:text-3xl italic leading-relaxed text-ink/90" x-text="content.welcome_message"></p>
-    <div class="rule"></div>
+  <section id="welcome" class="max-w-3xl mx-auto px-6 py-24 text-center">
+    <p class="eyebrow mb-5" x-text="t('welcome')"></p>
+    <p class="serif text-3xl md:text-4xl italic font-light leading-snug" x-text="content.welcome_message"></p>
+    <p class="mt-8 text-mute" x-text="t('requestPleasure')"></p>
+    <div class="tick"></div>
+  </section>
+
+  <!-- Home tiles -->
+  <section class="px-5 md:px-8 pb-24">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+      <template x-for="tile in tiles" :key="tile.key">
+        <a :href="tile.href" class="tile relative block overflow-hidden rounded-2xl aspect-[4/5] md:aspect-[4/3] lg:aspect-[4/5]">
+          <img :src="tile.img" class="absolute inset-0 w-full h-full object-cover" alt="">
+          <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 55%)"></div>
+          <span class="absolute left-5 right-5 bottom-5 serif text-white text-2xl md:text-3xl" x-text="t(tile.key)"></span>
+        </a>
+      </template>
+    </div>
   </section>
 
   <!-- Story -->
-  <section id="story" class="bg-sage-deep text-paper py-24 px-6" x-show="content.story_items?.length">
+  <section id="story" class="bg-surface py-24 px-6" x-show="content.story_items?.length">
     <div class="max-w-3xl mx-auto">
-      <p class="eyebrow !text-taupe-light text-center mb-3" x-text="t('howItBegan')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-16" x-text="t('ourStory')"></h2>
-      <div class="space-y-12">
-        <template x-for="(s,i) in content.story_items" :key="i">
-          <div class="flex gap-6 items-start">
-            <div class="flex flex-col items-center flex-shrink-0 w-16">
-              <span class="font-display text-taupe-light text-sm" x-text="s.year"></span>
-              <div class="w-px h-full bg-paper/20 mt-3"></div>
+      <div class="text-center mb-16"><p class="eyebrow mb-3" x-text="t('howItBegan')"></p><h2 class="title" x-text="t('ourStory')"></h2><div class="tick"></div></div>
+      <div class="relative">
+        <div class="absolute left-[4.25rem] top-2 bottom-2 w-px bg-line hidden sm:block"></div>
+        <div class="space-y-12">
+          <template x-for="(s,i) in content.story_items" :key="i">
+            <div class="flex gap-6 sm:gap-10 items-start">
+              <span class="serif text-3xl w-16 flex-shrink-0 text-right" style="color:var(--accent)" x-text="s.year"></span>
+              <div class="sm:pl-8">
+                <h3 class="serif text-3xl" x-text="s.title"></h3>
+                <p class="text-mute mt-2 leading-relaxed" x-text="s.text"></p>
+              </div>
             </div>
-            <div class="pb-2"><h3 class="font-display text-xl font-medium text-taupe-light" x-text="s.title"></h3><p class="text-paper/75 mt-2 font-serif text-lg leading-relaxed" x-text="s.text"></p></div>
-          </div>
-        </template>
+          </template>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Schedule -->
   <section id="schedule" class="py-24 px-6" x-show="content.schedule_items?.length">
-    <div class="max-w-5xl mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="t('threeDays')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-16" x-text="t('schedule')"></h2>
-      <div class="grid md:grid-cols-2 gap-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-16"><p class="eyebrow mb-3" x-text="t('threeDays')"></p><h2 class="title" x-text="t('schedule')"></h2><div class="tick"></div></div>
+      <div class="border-t border-line">
         <template x-for="(ev,i) in content.schedule_items" :key="i">
-          <div class="card p-7">
-            <p class="text-[.68rem] font-semibold tracking-[.2em] text-taupe-dark uppercase" x-text="ev.day + ' · ' + ev.time"></p>
-            <h3 class="font-display text-lg font-medium mt-3" x-text="ev.title"></h3>
-            <p class="text-sm text-ink/60 mt-2 font-serif text-base" x-text="ev.description"></p>
-            <p class="text-xs text-ink/40 mt-4"><i class="fa-solid fa-location-dot mr-1"></i><span x-text="ev.location"></span></p>
+          <div class="grid md:grid-cols-[190px_1fr] gap-2 md:gap-10 py-8 border-b border-line">
+            <div>
+              <p class="serif text-2xl" x-text="ev.day"></p>
+              <p class="text-sm tracking-[.15em] uppercase" style="color:var(--accent)" x-text="ev.time"></p>
+            </div>
+            <div>
+              <h3 class="serif text-3xl" x-text="ev.title"></h3>
+              <p class="text-mute mt-2 leading-relaxed" x-text="ev.description"></p>
+              <p class="text-sm text-mute mt-3"><i class="fa-solid fa-location-dot mr-2" style="color:var(--accent)"></i><span x-text="ev.location"></span></p>
+            </div>
           </div>
         </template>
       </div>
     </div>
   </section>
 
-  <!-- Where to Stay (Accommodations + Maps) -->
-  <section id="stay" class="bg-white py-24 px-6 border-y border-line" x-show="content.accommodations_items?.length">
-    <div class="max-w-5xl mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="t('travelNotes')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-6" x-text="t('whereToStay')"></h2>
-      <p class="text-center text-ink/60 max-w-xl mx-auto mb-16 font-serif text-lg" x-text="t('stayIntro')"></p>
+  <!-- Where to Stay -->
+  <section id="stay" class="bg-surface py-24 px-6" x-show="content.accommodations_items?.length">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14"><p class="eyebrow mb-3" x-text="t('travelNotes')"></p><h2 class="title" x-text="t('whereToStay')"></h2><div class="tick"></div>
+        <p class="text-mute max-w-xl mx-auto mt-8 leading-relaxed" x-text="t('stayIntro')"></p></div>
 
-      <!-- Venue map -->
-      <div class="mb-16" x-show="content.map_query">
-        <h3 class="font-display text-lg font-medium text-center mb-1" x-text="content.venue"></h3>
-        <p class="text-center text-ink/50 text-sm mb-5" x-text="t('venueLocation')"></p>
+      <div class="mb-14" x-show="content.map_query">
+        <h3 class="serif text-3xl text-center" x-text="content.venue"></h3>
+        <p class="text-center text-mute text-sm mt-1 mb-5" x-text="t('venueLocation')"></p>
         <div class="card overflow-hidden">
-          <iframe
-            class="w-full h-72 md:h-96"
-            style="border:0"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            :src="'https://www.google.com/maps?q=' + encodeURIComponent(content.map_query) + '&output=embed'">
-          </iframe>
+          <iframe class="w-full h-72 md:h-[26rem]" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            :src="'https://www.google.com/maps?q=' + encodeURIComponent(content.map_query) + '&output=embed'"></iframe>
         </div>
       </div>
 
-      <!-- Hotel cards, each with its own small map -->
-      <div class="grid md:grid-cols-3 gap-8">
+      <div class="grid md:grid-cols-3 gap-6">
         <template x-for="(h,i) in content.accommodations_items" :key="i">
           <div class="card overflow-hidden flex flex-col">
-            <iframe
-              class="w-full h-40"
-              style="border:0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              :src="'https://www.google.com/maps?q=' + encodeURIComponent(h.mapQuery || h.address || h.name) + '&output=embed'">
-            </iframe>
-            <div class="p-6 flex-1 flex flex-col">
-              <h4 class="font-display text-lg font-medium" x-text="h.name"></h4>
-              <p class="text-xs text-ink/40 mt-1"><i class="fa-solid fa-location-dot mr-1"></i><span x-text="h.address"></span></p>
-              <p class="text-sm text-ink/60 mt-3 font-serif text-base flex-1" x-text="h.description"></p>
-              <div class="hairline my-4"></div>
-              <div class="flex items-center justify-between">
-                <span class="text-xs text-taupe-dark font-medium" x-text="h.priceRange"></span>
-                <a x-show="h.link" :href="h.link" target="_blank" class="text-xs uppercase tracking-widest underline hover:text-taupe-dark" x-text="t('bookNow')"></a>
-              </div>
+            <iframe class="w-full h-44" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              :src="'https://www.google.com/maps?q=' + encodeURIComponent(h.mapQuery || h.address || h.name) + '&output=embed'"></iframe>
+            <div class="p-7 flex-1 flex flex-col">
+              <h4 class="serif text-3xl" x-text="h.name"></h4>
+              <p class="text-xs text-mute mt-1"><i class="fa-solid fa-location-dot mr-1" style="color:var(--accent)"></i><span x-text="h.address"></span></p>
+              <p class="text-mute mt-4 leading-relaxed flex-1" x-text="h.description"></p>
+              <p class="mt-5 text-sm font-medium" x-text="h.priceRange"></p>
+              <a x-show="h.link" :href="h.link" target="_blank" rel="noopener" class="btn btn-primary mt-5 !py-3" x-text="t('bookNow')"></a>
             </div>
           </div>
         </template>
@@ -186,33 +203,29 @@ tailwind.config = { theme: { extend: {
     </div>
   </section>
 
-  <!-- Registry & Dress Code -->
+  <!-- Registry & Dress -->
   <section id="registry" class="py-24 px-6" x-show="content.registry_items?.length || content.dress_colors?.length">
     <div class="max-w-5xl mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="t('yourPresence')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-16" x-text="t('registryDress')"></h2>
+      <div class="text-center mb-14"><p class="eyebrow mb-3" x-text="t('yourPresence')"></p><h2 class="title" x-text="t('registryDress')"></h2><div class="tick"></div></div>
 
-      <div class="mb-16" x-show="content.dress_colors?.length">
-        <h3 class="font-display text-lg font-medium mb-5 text-center" x-text="t('weddingColors')"></h3>
-        <div class="flex justify-center gap-8 flex-wrap mb-5">
+      <div class="mb-16 text-center" x-show="content.dress_colors?.length">
+        <h3 class="serif text-3xl mb-6" x-text="t('weddingColors')"></h3>
+        <div class="flex justify-center gap-8 flex-wrap mb-6">
           <template x-for="(c,i) in content.dress_colors" :key="i">
-            <div class="text-center">
-              <div class="w-12 h-12 rounded-full mx-auto border border-ink/10 shadow-sm" :style="'background:'+c.hex"></div>
-              <p class="text-xs text-ink/60 mt-2" x-text="c.name"></p>
-            </div>
+            <div><div class="w-16 h-16 rounded-full mx-auto border border-line shadow-sm" :style="'background:'+c.hex"></div><p class="text-xs text-mute mt-2" x-text="c.name"></p></div>
           </template>
         </div>
-        <p class="text-center text-ink/60 text-sm max-w-lg mx-auto font-serif text-base" x-text="t('dressNote')"></p>
+        <p class="text-mute max-w-lg mx-auto leading-relaxed" x-text="t('dressNote')"></p>
       </div>
 
       <div class="grid md:grid-cols-3 gap-6">
         <template x-for="(r,i) in content.registry_items" :key="i">
           <div class="card p-7">
-            <h3 class="font-display font-medium text-lg" x-text="r.title"></h3>
-            <p class="text-sm text-ink/60 mt-2 mb-4 font-serif text-base" x-text="r.description"></p>
-            <div class="flex items-center justify-between bg-paper px-3 py-2.5 text-sm border border-line">
+            <h3 class="serif text-3xl" x-text="r.title"></h3>
+            <p class="text-mute mt-2 mb-5 leading-relaxed" x-text="r.description"></p>
+            <div class="flex items-center justify-between bg-surface rounded-lg px-4 py-3 text-sm">
               <span x-text="r.bank + ' · ' + r.account"></span>
-              <button @click="copyText(r.bank + ' ' + r.account)" class="text-taupe-dark hover:underline text-xs font-semibold flex-shrink-0 ml-2">Copy</button>
+              <button @click="copyText(r.bank + ' ' + r.account)" class="text-xs font-semibold uppercase tracking-wider ml-3 flex-shrink-0" style="color:var(--primary)">Copy</button>
             </div>
           </div>
         </template>
@@ -221,19 +234,18 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Gallery -->
-  <section id="gallery" class="py-24 px-6 bg-white border-y border-line" x-show="content.gallery_images?.length">
-    <div class="max-w-6xl mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="t('momentsWeTreasure')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-10" x-text="t('gallery')"></h2>
-      <div class="flex justify-center flex-wrap gap-2 mb-12">
-        <button @click="galleryFilter='All'" :class="galleryFilter==='All' ? 'bg-ink text-paper' : 'border border-ink/20 text-ink/70'" class="px-4 py-1.5 text-xs uppercase tracking-widest font-medium">All</button>
+  <section id="gallery" class="bg-surface py-24 px-5 md:px-8" x-show="content.gallery_images?.length">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="t('momentsWeTreasure')"></p><h2 class="title" x-text="t('gallery')"></h2><div class="tick"></div></div>
+      <div class="flex justify-center flex-wrap gap-2 mb-10">
+        <button @click="galleryFilter='All'" :class="galleryFilter==='All' ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border">All</button>
         <template x-for="cat in galleryCategories" :key="cat">
-          <button @click="galleryFilter=cat" :class="galleryFilter===cat ? 'bg-ink text-paper' : 'border border-ink/20 text-ink/70'" class="px-4 py-1.5 text-xs uppercase tracking-widest font-medium" x-text="cat"></button>
+          <button @click="galleryFilter=cat" :class="galleryFilter===cat ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border" x-text="cat"></button>
         </template>
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <template x-for="(g,i) in filteredGallery" :key="i">
-          <img :src="g.url" class="w-full h-40 md:h-52 object-cover">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+        <template x-for="(g,i) in filteredGallery" :key="g.url">
+          <button @click="lightbox=g.url" class="tile overflow-hidden rounded-xl block"><img :src="g.url" loading="lazy" class="w-full h-48 md:h-64 object-cover" alt=""></button>
         </template>
       </div>
     </div>
@@ -241,62 +253,63 @@ tailwind.config = { theme: { extend: {
 
   <!-- RSVP -->
   <section id="rsvp" class="py-24 px-6">
-    <div class="max-w-lg mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="content.rsvp_deadline ? (t('kindlyRespond') + ' ' + content.rsvp_deadline) : ''"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-3" x-text="t('rsvp')"></h2>
-      <p class="text-center text-ink/60 mb-12 font-serif text-lg" x-text="t('rsvpSub')"></p>
+    <div class="max-w-xl mx-auto">
+      <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="content.rsvp_deadline ? (t('kindlyRespond') + ' ' + content.rsvp_deadline) : ''"></p><h2 class="title" x-text="t('rsvp')"></h2><div class="tick"></div>
+        <p class="text-mute mt-8" x-text="t('rsvpSub')"></p></div>
 
       <template x-if="!rsvpSent">
-        <form @submit.prevent="submitRsvp()" class="card p-7 space-y-4">
-          <input required x-model="rsvpForm.name" :placeholder="t('yourName')" class="w-full border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
-          <input x-model="rsvpForm.email" type="email" :placeholder="t('email')" class="w-full border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
-          <input x-model="rsvpForm.phone" :placeholder="t('phone')" class="w-full border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
+        <form @submit.prevent="submitRsvp()" class="card p-7 md:p-9 space-y-4">
+          <input required x-model="rsvpForm.name" :placeholder="t('yourName')" class="field">
+          <input x-model="rsvpForm.email" type="email" :placeholder="t('email')" class="field">
+          <input x-model="rsvpForm.phone" :placeholder="t('phone')" class="field">
           <div class="flex gap-3">
-            <button type="button" @click="rsvpForm.attending='yes'" :class="rsvpForm.attending==='yes' ? 'bg-sage text-paper' : 'border border-sage/40 text-sage-deep'" class="flex-1 py-2.5 text-xs uppercase tracking-widest font-medium" x-text="t('joyfullyAccept')"></button>
-            <button type="button" @click="rsvpForm.attending='no'" :class="rsvpForm.attending==='no' ? 'bg-blush text-paper' : 'border border-blush/40 text-blush'" class="flex-1 py-2.5 text-xs uppercase tracking-widest font-medium" x-text="t('regretfullyDecline')"></button>
+            <button type="button" @click="rsvpForm.attending='yes'" :style="rsvpForm.attending==='yes' ? 'background:var(--primary);color:#fff;border-color:var(--primary)' : ''" class="flex-1 py-3 text-xs uppercase tracking-widest font-medium rounded-full border border-line" x-text="t('joyfullyAccept')"></button>
+            <button type="button" @click="rsvpForm.attending='no'" :class="rsvpForm.attending==='no' ? 'bg-ink text-white border-ink' : ''" class="flex-1 py-3 text-xs uppercase tracking-widest font-medium rounded-full border border-line" x-text="t('regretfullyDecline')"></button>
           </div>
-          <input x-model.number="rsvpForm.guestCount" type="number" min="1" :placeholder="t('numGuests')" class="w-full border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
-          <textarea x-model="rsvpForm.message" rows="3" :placeholder="t('messageOptional')" class="w-full border border-line px-4 py-2.5 focus:outline-none focus:border-taupe"></textarea>
+          <input x-model.number="rsvpForm.guestCount" type="number" min="1" :placeholder="t('numGuests')" class="field">
+          <textarea x-model="rsvpForm.message" rows="3" :placeholder="t('messageOptional')" class="field"></textarea>
           <p x-show="rsvpError" x-text="rsvpError" class="text-red-700 text-sm"></p>
-          <button :disabled="!rsvpForm.attending" type="submit" class="btn-solid w-full py-3.5 disabled:opacity-40" x-text="t('submit')"></button>
+          <button :disabled="!rsvpForm.attending" type="submit" class="btn btn-primary w-full disabled:opacity-40" x-text="t('submit')"></button>
         </form>
       </template>
       <template x-if="rsvpSent">
-        <div class="text-center card p-10">
-          <i class="fa-solid fa-heart text-2xl text-blush mb-4"></i>
-          <p class="font-display text-xl" x-text="t('thankYou')"></p>
+        <div class="text-center card p-12">
+          <i class="fa-solid fa-heart text-2xl mb-4" style="color:var(--accent)"></i>
+          <p class="serif text-3xl" x-text="t('thankYou')"></p>
         </div>
       </template>
     </div>
   </section>
 
   <!-- Guest book -->
-  <section class="py-24 px-6 bg-white border-t border-line">
+  <section class="bg-surface py-24 px-6">
     <div class="max-w-2xl mx-auto">
-      <p class="eyebrow text-center mb-3" x-text="t('leaveBlessing')"></p>
-      <h2 class="font-display text-3xl md:text-4xl font-medium text-center mb-12" x-text="t('guestBook')"></h2>
-      <form @submit.prevent="submitGuestbook()" class="flex flex-col md:flex-row gap-3 mb-12">
-        <input required x-model="gbForm.name" :placeholder="t('yourName')" class="flex-1 border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
-        <input required x-model="gbForm.message" :placeholder="t('leaveMessage')" class="flex-[2] border border-line px-4 py-2.5 focus:outline-none focus:border-taupe">
-        <button type="submit" class="btn-line px-6 py-2.5" x-text="t('post')"></button>
+      <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="t('leaveBlessing')"></p><h2 class="title" x-text="t('guestBook')"></h2><div class="tick"></div></div>
+      <form @submit.prevent="submitGuestbook()" class="flex flex-col md:flex-row gap-3 mb-10">
+        <input required x-model="gbForm.name" :placeholder="t('yourName')" class="field flex-1">
+        <input required x-model="gbForm.message" :placeholder="t('leaveMessage')" class="field flex-[2]">
+        <button type="submit" class="btn btn-primary !py-3" x-text="t('post')"></button>
       </form>
       <div class="space-y-3">
         <template x-for="m in guestMessages" :key="m.id">
-          <div class="card p-4">
-            <p class="font-semibold" x-text="m.name"></p>
-            <p class="text-sm text-ink/70 font-serif text-base" x-text="m.message"></p>
-          </div>
+          <div class="card p-5"><p class="serif text-2xl" x-text="m.name"></p><p class="text-mute mt-1" x-text="m.message"></p></div>
         </template>
-        <p x-show="guestMessages.length===0" class="text-center text-ink/40 py-4" x-text="t('firstMessage')"></p>
+        <p x-show="guestMessages.length===0" class="text-center text-mute py-4" x-text="t('firstMessage')"></p>
       </div>
     </div>
   </section>
+  </main>
 
-  <footer class="bg-ink text-paper/60 text-center py-12 text-sm">
-    <p class="font-display text-paper text-lg mb-1"><span x-text="content.couple_names"></span></p>
-    <p><span x-text="formattedDate"></span></p>
-    <p class="mt-3 text-xs tracking-wide">Made with love · Built with <a href="/" class="underline">Shimehub</a></p>
+  <footer class="bg-ink text-white/60 text-center py-16 px-6">
+    <p class="serif text-4xl text-white mb-2" x-text="content.couple_names"></p>
+    <p x-text="formattedDate"></p>
+    <p class="mt-6 text-xs tracking-wide">Made with love · Built with <a href="/" class="underline">Shimehub</a></p>
   </footer>
+
+  <!-- Lightbox -->
+  <div x-show="lightbox" x-transition.opacity @click="lightbox=null" @keydown.escape.window="lightbox=null" class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+    <img :src="lightbox" class="max-h-full max-w-full rounded-lg" alt="">
+  </div>
 </div>
 </template>
 
@@ -305,7 +318,7 @@ function weddingSite(){
   return {
     slug: location.pathname.split('/').filter(Boolean)[1] || new URLSearchParams(location.search).get('u'),
     lang: localStorage.getItem('shimehub_lang') || 'en',
-    content: {}, loadError: '', countdown: null, timer: null, galleryFilter: 'All',
+    content: {}, loadError: '', countdown: null, timer: null, galleryFilter: 'All', scrolled: false, menuOpen: false, lightbox: null,
     rsvpForm: { name:'', email:'', phone:'', attending:'', guestCount:1, message:'' }, rsvpSent:false, rsvpError:'',
     gbForm: { name:'', message:'' }, guestMessages: [],
 
@@ -354,6 +367,8 @@ function weddingSite(){
 
     async init(){
       this.$watch('lang', v => localStorage.setItem('shimehub_lang', v));
+      this.$watch('menuOpen', v => document.body.style.overflow = v ? 'hidden' : '');
+      const onScroll = () => { this.scrolled = window.scrollY > 40; }; onScroll(); window.addEventListener('scroll', onScroll, { passive:true });
       if (!this.slug) { this.loadError = 'No wedding site was specified.'; return; }
       try {
         const res = await fetch(`/api/site/public/${this.slug}`);
@@ -405,6 +420,27 @@ function weddingSite(){
     },
 
     copyText(str){ navigator.clipboard?.writeText(str); },
+
+    get tiles(){
+      const g = (this.content.gallery_images || []).map(x => x.url);
+      const fb = [
+        'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=900&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=900&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=900&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=900&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=900&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=900&auto=format&fit=crop',
+      ];
+      const c = this.content, out = [];
+      if (c.story_items?.length) out.push({ key:'story', href:'#story' });
+      if (c.schedule_items?.length) out.push({ key:'schedule', href:'#schedule' });
+      if (c.accommodations_items?.length) out.push({ key:'stay', href:'#stay' });
+      if (c.registry_items?.length || c.dress_colors?.length) out.push({ key:'registry', href:'#registry' });
+      if (c.gallery_images?.length) out.push({ key:'gallery', href:'#gallery' });
+      out.push({ key:'rsvp', href:'#rsvp' });
+      return out.map((o,i) => ({ ...o, img: g[i] || fb[i % fb.length] }));
+    },
+    get navLinks(){ return this.tiles.map(x => ({ key:x.key, href:x.href })); },
   }
 }
 </script>
