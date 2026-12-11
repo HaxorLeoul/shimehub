@@ -40,6 +40,14 @@ router.get('/stats', requireAdmin, (req, res) => {
     attending: q("SELECT COUNT(*) c FROM rsvps WHERE attending='yes'"),
     declined: q("SELECT COUNT(*) c FROM rsvps WHERE attending='no'"),
     guestbook: q('SELECT COUNT(*) c FROM guestbook'),
+    revenueMonth: db.prepare("SELECT COALESCE(SUM(amount),0) s FROM payments WHERE status='success' AND created_at >= date('now','start of month')").get().s,
+    guests: q("SELECT COALESCE(SUM(guest_count),0) c FROM rsvps WHERE attending='yes'"),
+    checkedIn: q('SELECT COUNT(*) c FROM rsvps WHERE checked_in = 1'),
+    statusCounts: db.prepare("SELECT plan_status k, COUNT(*) c FROM users WHERE role='owner' GROUP BY plan_status").all(),
+    signups: (() => { const r = db.prepare("SELECT strftime('%Y-%m', created_at) m, COUNT(*) c FROM users WHERE role='owner' AND created_at >= date('now','start of month','-5 months') GROUP BY m").all();
+      return [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); const k = d.toISOString().slice(0, 7); return { m: k, s: (r.find((x) => x.m === k) || {}).c || 0 }; }); })(),
+    topSites: db.prepare("SELECT u.full_name, u.email, u.site_slug, COUNT(r.id) rsvps, COALESCE(SUM(CASE WHEN r.attending='yes' THEN r.guest_count END),0) guests FROM users u LEFT JOIN rsvps r ON r.user_id = u.id WHERE u.role='owner' GROUP BY u.id ORDER BY rsvps DESC, u.created_at DESC LIMIT 5").all(),
+    recent: db.prepare("SELECT * FROM (SELECT 'signup' t, COALESCE(full_name, email) who, NULL amount, NULL status, created_at at FROM users WHERE role='owner' UNION ALL SELECT 'payment' t, u.email who, p.amount, p.status, p.created_at at FROM payments p JOIN users u ON u.id = p.user_id) ORDER BY at DESC LIMIT 8").all(),
     pendingPayments: q("SELECT COUNT(*) c FROM payments WHERE status NOT IN ('success','failed')"),
     expiring: db.prepare("SELECT id, email, full_name, site_slug, plan_expires_at FROM users WHERE role='owner' AND plan_status='active' AND plan_expires_at IS NOT NULL AND plan_expires_at <= datetime('now','+14 days') ORDER BY plan_expires_at").all() });
 });

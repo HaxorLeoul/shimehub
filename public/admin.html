@@ -71,28 +71,46 @@
     </div>
 
     <!-- Overview -->
-    <section x-show="tab==='overview'" class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
-      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Couples</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalUsers ?? '—'"></p></div>
-    <div x-show="tab==='overview'" class="mt-6 grid gap-6 lg:grid-cols-3">
-      <div class="card rounded-2xl p-6 lg:col-span-2"><div class="flex justify-between items-baseline"><h3 class="font-display text-lg font-semibold">Revenue · last 6 months</h3><span class="text-xs text-ink/50">ETB</span></div>
-        <div class="mt-6 flex items-end gap-3 h-44"><template x-for="m in stats.months||[]" :key="m.m"><div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><span class="text-[11px] text-ink/60" x-text="Number(m.s).toLocaleString()"></span><div class="w-full rounded-t-xl" style="background:linear-gradient(180deg,oklch(74% .12 85),oklch(42% .09 165));min-height:4px;transition:height .6s" :style="'height:'+(m.s/maxMonth*100)+'%'"></div><span class="text-[11px] text-ink/50" x-text="new Date(m.m+'-01').toLocaleString('en',{month:'short'})"></span></div></template></div></div>
-      <div class="card rounded-2xl p-6"><h3 class="font-display text-lg font-semibold">At a glance</h3><dl class="mt-4 space-y-3 text-sm">
-        <div class="flex justify-between"><dt class="text-ink/60">New couples (30 days)</dt><dd class="font-semibold" x-text="stats.newUsers??'—'"></dd></div>
-        <div class="flex justify-between"><dt class="text-ink/60">Guests attending</dt><dd class="font-semibold" x-text="stats.attending??'—'"></dd></div>
-        <div class="flex justify-between"><dt class="text-ink/60">Guests declined</dt><dd class="font-semibold" x-text="stats.declined??'—'"></dd></div>
-        <div class="flex justify-between"><dt class="text-ink/60">Guest book messages</dt><dd class="font-semibold" x-text="stats.guestbook??'—'"></dd></div>
-        <div class="flex justify-between"><dt class="text-ink/60">Pending payments</dt><dd class="font-semibold" x-text="stats.pendingPayments??'—'"></dd></div></dl></div>
-      <div class="card rounded-2xl p-6 lg:col-span-3"><h3 class="font-display text-lg font-semibold">Subscriptions expiring in 14 days</h3>
-        <p class="text-sm text-ink/50 mt-2" x-show="!(stats.expiring||[]).length">None. Every active couple is covered for at least two weeks.</p>
-        <ul class="mt-3 divide-y divide-black/5"><template x-for="u in stats.expiring||[]" :key="u.id"><li class="py-3 flex justify-between gap-4 text-sm"><span><b x-text="u.full_name||u.email"></b> <span class="text-ink/50" x-text="'/w/'+u.site_slug"></span></span><span class="flex gap-3 items-center"><span class="text-ink/60" x-text="daysLeft(u.plan_expires_at)+' days left'"></span><a class="underline" :href="'mailto:'+u.email+'?subject=Your Shimehub wedding site renewal'">Email</a></span></li></template></ul></div>
-    </div>
-      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Active Subscriptions</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.activeSubs ?? '—'"></p></div>
-      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Revenue (ETB)</p><p class="font-display text-3xl font-semibold mt-1" x-text="(stats.revenue ?? 0).toLocaleString()"></p></div>
-      <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Total RSVPs</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
-      <div class="card rounded-2xl p-6 sm:col-span-2 md:col-span-4">
-        <p class="text-xs text-ink/50 uppercase tracking-wide">Plan</p>
-        <p class="font-display text-xl font-semibold mt-1" x-text="(plan?.name || 'Shimehub Full Access') + ' — ' + (plan?.amount?.toLocaleString() || '25,000') + ' ETB / year'"></p>
-        <p class="text-sm text-ink/50 mt-1">Every client gets full access to every feature — there are no tiers or upsells.</p>
+    <section x-show="tab==='overview'" class="space-y-6">
+      <div class="flex flex-wrap gap-2">
+        <button @click="tab='clients'; $nextTick(()=>openAddClient())" class="bg-ink text-paper rounded-full px-4 py-2 text-sm"><i class="fa-solid fa-plus mr-1"></i>Add client</button>
+        <button @click="csv(users,'shimehub-clients')" class="border border-line rounded-full px-4 py-2 text-sm"><i class="fa-solid fa-download mr-1"></i>Export clients</button>
+        <button @click="csv(payments,'shimehub-payments')" class="border border-line rounded-full px-4 py-2 text-sm"><i class="fa-solid fa-file-invoice mr-1"></i>Export payments</button>
+        <button @click="loadAll(); showToast('Refreshed')" class="border border-line rounded-full px-4 py-2 text-sm"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card rounded-3xl p-5"><div class="flex items-center justify-between"><p class="text-xs text-ink/50 uppercase tracking-wider">Couples</p><span class="w-9 h-9 rounded-xl grid place-items-center text-sm" style="background:oklch(94% .04 165);color:oklch(38% .09 165)"><i class="fa-solid fa-heart"></i></span></div><p class="font-display text-3xl font-semibold mt-3" x-text="stats.totalUsers ?? '—'"></p><p class="text-xs text-ink/50 mt-1" x-text="'+'+(stats.newUsers??0)+' in the last 30 days'"></p></div>
+        <div class="card rounded-3xl p-5"><div class="flex items-center justify-between"><p class="text-xs text-ink/50 uppercase tracking-wider">Active subscriptions</p><span class="w-9 h-9 rounded-xl grid place-items-center text-sm" style="background:oklch(94% .04 165);color:oklch(38% .09 165)"><i class="fa-solid fa-circle-check"></i></span></div><p class="font-display text-3xl font-semibold mt-3" x-text="stats.activeSubs ?? '—'"></p><p class="text-xs text-ink/50 mt-1" x-text="(stats.totalUsers ? Math.round(stats.activeSubs/stats.totalUsers*100) : 0)+'% of couples'"></p></div>
+        <div class="card rounded-3xl p-5"><div class="flex items-center justify-between"><p class="text-xs text-ink/50 uppercase tracking-wider">Revenue (ETB)</p><span class="w-9 h-9 rounded-xl grid place-items-center text-sm" style="background:oklch(94% .04 165);color:oklch(38% .09 165)"><i class="fa-solid fa-coins"></i></span></div><p class="font-display text-3xl font-semibold mt-3" x-text="Number(stats.revenue||0).toLocaleString()"></p><p class="text-xs text-ink/50 mt-1" x-text="Number(stats.revenueMonth||0).toLocaleString()+' ETB this month'"></p></div>
+        <div class="card rounded-3xl p-5"><div class="flex items-center justify-between"><p class="text-xs text-ink/50 uppercase tracking-wider">RSVPs</p><span class="w-9 h-9 rounded-xl grid place-items-center text-sm" style="background:oklch(94% .04 165);color:oklch(38% .09 165)"><i class="fa-solid fa-envelope-open-text"></i></span></div><p class="font-display text-3xl font-semibold mt-3" x-text="stats.totalRsvps ?? '—'"></p><p class="text-xs text-ink/50 mt-1" x-text="(stats.guests??0)+' guests attending · '+(stats.checkedIn??0)+' checked in'"></p></div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="card rounded-3xl p-6 lg:col-span-2"><div class="flex justify-between items-baseline"><h3 class="font-display text-lg font-semibold">Revenue · last 6 months</h3><span class="text-xs text-ink/50">ETB</span></div>
+          <div class="mt-5 grid grid-cols-6 gap-3 h-48"><template x-for="m in (stats.months||[])" :key="m.m"><div class="flex flex-col h-full"><span class="text-[11px] text-ink/60 text-center tabular-nums" x-text="Number(m.s).toLocaleString()"></span><div class="flex-1 flex items-end mt-1"><div class="w-full rounded-xl" style="background:linear-gradient(180deg,oklch(78% .12 85),oklch(45% .09 165));min-height:6px;transition:height .7s cubic-bezier(.2,.8,.2,1)" :style="'height:'+(m.s/Math.max(1,...(stats.months||[]).map(x=>x.s))*100)+'%'"></div></div><span class="text-[11px] text-ink/50 text-center mt-2" x-text="new Date(m.m+'-01').toLocaleString('en',{month:'short'})"></span></div></template></div>
+          <p x-show="!(stats.months||[]).some(m=>m.s)" class="text-xs text-ink/50 mt-3">No paid subscriptions yet. Bars fill in as payments arrive.</p></div>
+        <div class="card rounded-3xl p-6"><h3 class="font-display text-lg font-semibold">Subscription status</h3>
+          <div class="flex items-center gap-6 mt-5"><div class="w-32 h-32 rounded-full shrink-0 relative" :style="'background:'+donut()"><div class="absolute inset-4 rounded-full grid place-items-center" style="background:oklch(98% .01 85)"><span class="font-display text-2xl" x-text="stats.totalUsers??0"></span></div></div>
+          <ul class="space-y-2 text-sm"><template x-for="(x,i) in stats.statusCounts||[]" :key="x.k"><li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" :style="'background:'+pal[i%pal.length]"></span><span class="capitalize" x-text="x.k"></span><b class="ml-auto pl-3" x-text="x.c"></b></li></template></ul></div></div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="card rounded-3xl p-6 lg:col-span-2"><h3 class="font-display text-lg font-semibold">New couples · last 6 months</h3>
+          <div class="mt-5 grid grid-cols-6 gap-3 h-48"><template x-for="m in (stats.signups||[])" :key="m.m"><div class="flex flex-col h-full"><span class="text-[11px] text-ink/60 text-center tabular-nums" x-text="m.s"></span><div class="flex-1 flex items-end mt-1"><div class="w-full rounded-xl" style="background:linear-gradient(180deg,oklch(80% .08 20),oklch(55% .12 20));min-height:6px;transition:height .7s cubic-bezier(.2,.8,.2,1)" :style="'height:'+(m.s/Math.max(1,...(stats.signups||[]).map(x=>x.s))*100)+'%'"></div></div><span class="text-[11px] text-ink/50 text-center mt-2" x-text="new Date(m.m+'-01').toLocaleString('en',{month:'short'})"></span></div></template></div></div>
+        <div class="card rounded-3xl p-6"><h3 class="font-display text-lg font-semibold">At a glance</h3><dl class="mt-4 divide-y divide-black/5 text-sm">
+          <div class="flex justify-between py-2.5"><dt class="text-ink/60">Guests attending</dt><dd class="font-semibold" x-text="stats.attending??0"></dd></div>
+          <div class="flex justify-between py-2.5"><dt class="text-ink/60">Guests declined</dt><dd class="font-semibold" x-text="stats.declined??0"></dd></div>
+          <div class="flex justify-between py-2.5"><dt class="text-ink/60">Guest book messages</dt><dd class="font-semibold" x-text="stats.guestbook??0"></dd></div>
+          <div class="flex justify-between py-2.5"><dt class="text-ink/60">Pending payments</dt><dd class="font-semibold" x-text="stats.pendingPayments??0"></dd></div>
+          <div class="flex justify-between py-2.5"><dt class="text-ink/60">Chapa key</dt><dd class="font-semibold" x-text="settings.chapaSecretKeySet ? 'Connected' : 'Check settings'"></dd></div></dl></div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="card rounded-3xl p-6"><h3 class="font-display text-lg font-semibold">Recent activity</h3>
+          <p x-show="!(stats.recent||[]).length" class="text-sm text-ink/50 mt-3">No activity yet.</p>
+          <ul class="mt-3 space-y-3"><template x-for="(r,i) in stats.recent||[]" :key="i"><li class="flex gap-3 text-sm"><span class="w-8 h-8 rounded-full grid place-items-center shrink-0 text-xs" :style="r.t==='payment'?'background:oklch(94% .05 85);color:oklch(45% .1 85)':'background:oklch(94% .04 165);color:oklch(38% .09 165)'"><i class="fa-solid" :class="r.t==='payment'?'fa-coins':'fa-user-plus'"></i></span><div class="min-w-0"><p class="truncate"><b x-text="r.who"></b> <span class="text-ink/60" x-text="r.t==='payment' ? 'paid '+Number(r.amount).toLocaleString()+' ETB ('+r.status+')' : 'joined'"></span></p><p class="text-xs text-ink/40" x-text="ago(r.at)"></p></div></li></template></ul></div>
+        <div class="card rounded-3xl p-6"><h3 class="font-display text-lg font-semibold">Top wedding sites</h3><p class="text-xs text-ink/50">By RSVPs received</p>
+          <ul class="mt-3 divide-y divide-black/5"><template x-for="u in stats.topSites||[]" :key="u.site_slug"><li class="py-2.5 flex justify-between gap-3 text-sm"><a class="truncate hover:underline" :href="'/w/'+u.site_slug" target="_blank" x-text="u.full_name||u.email"></a><span class="text-ink/60 shrink-0" x-text="u.rsvps+' RSVPs · '+u.guests+' guests'"></span></li></template></ul></div>
+        <div class="card rounded-3xl p-6"><h3 class="font-display text-lg font-semibold">Expiring in 14 days</h3>
+          <p class="text-sm text-ink/50 mt-3" x-show="!(stats.expiring||[]).length">None. Every active couple is covered for at least two weeks.</p>
+          <ul class="mt-3 divide-y divide-black/5"><template x-for="u in stats.expiring||[]" :key="u.id"><li class="py-2.5 flex justify-between gap-3 text-sm"><span class="truncate" x-text="u.full_name||u.email"></span><span class="shrink-0"><span class="text-ink/60" x-text="daysLeft(u.plan_expires_at)+'d'"></span> · <a class="underline" :href="'mailto:'+u.email+'?subject=Your Shimehub wedding site renewal'">Email</a></span></li></template></ul></div>
       </div>
     </section>
 
@@ -240,6 +258,9 @@ function adminApp(){
       const d=await r.json(); this.linkBusy=false; if(!r.ok) return this.showToast(d.error||'Could not create link'); this.linkUrl=d.url; },
     linkMsg(){ const n=this.linkFor?.full_name||''; return `Hello${n?' '+n:''},\n\nThank you for choosing Shimehub. Please use your private link below to fill in your wedding details (names, date, venue, story, schedule and photos). No account or password is needed, and you can save and return any time within ${this.linkDays} days.\n\n${this.linkUrl}\n\nPlease keep this link private.\n\nShimehub · Ethiopian wedding websites`; },
     copyLink(){ navigator.clipboard.writeText(this.linkUrl).then(()=>this.showToast('Link copied')) },
+    pal: ['oklch(45% .09 165)','oklch(76% .12 85)','oklch(62% .13 25)','oklch(70% .02 80)'],
+    donut(){ const c=this.stats.statusCounts||[], t=c.reduce((a,x)=>a+x.c,0); if(!t) return 'oklch(92% .01 80)'; let acc=0; return 'conic-gradient('+c.map((x,i)=>{ const a=acc; acc+=x.c/t*360; return this.pal[i%this.pal.length]+' '+a+'deg '+acc+'deg'; }).join(',')+')'; },
+    ago(d){ const s=(Date.now()-new Date(String(d).replace(' ','T')+(String(d).includes('Z')?'':'Z')))/1000; if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+' min ago'; if(s<86400) return Math.floor(s/3600)+' h ago'; return Math.floor(s/86400)+' days ago'; },
     daysLeft(d){ return Math.max(0,Math.ceil((new Date(d)-new Date())/864e5)) }, payments: [], settings: {}, newKey: '', keySaved: false,
     plan: null, toast: '',
     clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'full', activate:false } },

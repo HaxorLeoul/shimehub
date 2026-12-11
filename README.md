@@ -194,3 +194,8 @@ backs up `shimehub.db` to S3-compatible storage (Cloudflare R2, Backblaze B2, AW
 - Where to stay: pick from a list of Addis Ababa hotels to fill name/address/map, or type any map address; live Google map preview under each hotel.
 - Venue: "Use the venue name", "I'm at the venue: use my location" (GPS), and a live map preview.
 - Full admin control: admin edit mode now includes the couple's RSVPs (check-in, delete) and guest book (delete), plus a View site link.
+
+## v6 updates
+- Admin overview rebuilt (fixes charts squeezed inside the stat cards): quick actions, 4 KPI cards with sub-stats,
+  revenue chart, subscription-status donut, new-couples chart, at-a-glance list (incl. Chapa connection),
+  recent activity feed, top wedding sites by RSVPs, and subscriptions expiring in 14 days.
