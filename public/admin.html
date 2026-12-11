@@ -124,7 +124,7 @@
                     <button @click="resetPassword(u)" class="text-ink/60 hover:underline text-xs font-semibold">Reset pwd</button>
                     <button @click="deleteClient(u)" class="text-blush hover:underline text-xs font-semibold">Delete</button>
                   </div>
-                </td>
+                <a :href="'/dashboard.html?client='+u.id" class="inline-block text-xs border border-line rounded-full px-3 py-1 mr-1 mt-1"><i class="fa-solid fa-pen mr-1"></i>Edit details</a><button @click="makeLink(u)" class="text-xs border border-line rounded-full px-3 py-1 mt-1"><i class="fa-solid fa-link mr-1"></i>Details link</button></td>
               </tr>
             </template>
             <tr x-show="users.length===0"><td colspan="7" class="p-6 text-center text-ink/40">No clients yet — click "Add client" to create one.</td></tr>
@@ -234,6 +234,12 @@ function adminApp(){
     get filteredUsers(){ const q=this.q.toLowerCase(); return this.users.filter(u=>(!this.fstat||u.plan_status===this.fstat)&&(!q||[u.email,u.full_name,u.site_slug].join(' ').toLowerCase().includes(q))) },
     get maxMonth(){ return Math.max(1,...(this.stats.months||[]).map(m=>m.s)) },
     csv(rows,name){ if(!rows.length) return this.showToast('Nothing to export'); const k=Object.keys(rows[0]); const body=[k.join(','),...rows.map(r=>k.map(x=>'"'+String(r[x]??'').replace(/"/g,'""')+'"').join(','))].join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'})); a.download=name+'.csv'; a.click(); },
+    linkFor: null, linkUrl: '', linkDays: 14, linkBusy: false,
+    async makeLink(u){ this.linkFor=u; this.linkUrl=''; this.linkBusy=true;
+      const r=await fetch('/api/admin/clients/'+u.id+'/edit-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:this.linkDays})});
+      const d=await r.json(); this.linkBusy=false; if(!r.ok) return this.showToast(d.error||'Could not create link'); this.linkUrl=d.url; },
+    linkMsg(){ const n=this.linkFor?.full_name||''; return `Hello${n?' '+n:''},\n\nThank you for choosing Shimehub. Please use your private link below to fill in your wedding details (names, date, venue, story, schedule and photos). No account or password is needed, and you can save and return any time within ${this.linkDays} days.\n\n${this.linkUrl}\n\nPlease keep this link private.\n\nShimehub · Ethiopian wedding websites`; },
+    copyLink(){ navigator.clipboard.writeText(this.linkUrl).then(()=>this.showToast('Link copied')) },
     daysLeft(d){ return Math.max(0,Math.ceil((new Date(d)-new Date())/864e5)) }, payments: [], settings: {}, newKey: '', keySaved: false,
     plan: null, toast: '',
     clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'full', activate:false } },
@@ -327,5 +333,17 @@ function adminApp(){
   }
 }
 </script>
+
+<div x-show="linkFor" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" style="background:oklch(20% .02 70/.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)" @click.self="linkFor=null" @keydown.escape.window="linkFor=null">
+  <div class="card rounded-3xl p-6 md:p-8 w-full max-w-lg">
+    <div class="flex justify-between items-start gap-4"><div><p class="text-xs uppercase tracking-widest text-ink/50">Client details link</p><h3 class="font-display text-2xl mt-1" x-text="linkFor?.full_name || linkFor?.email"></h3></div><button @click="linkFor=null" class="text-2xl leading-none px-2" aria-label="Close">×</button></div>
+    <p class="text-sm text-ink/60 mt-3">A private link where the couple fills in their own wedding details without logging in. Creating a new link turns off the previous one.</p>
+    <label class="block text-sm mt-4">Valid for <select x-model.number="linkDays" @change="makeLink(linkFor)" class="border border-line px-3 py-2 ml-2 text-sm"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option></select></label>
+    <div class="mt-4 flex gap-2"><input readonly :value="linkBusy ? 'Creating secure link…' : linkUrl" class="flex-1 border border-line px-3 py-2 text-sm font-mono" @focus="$event.target.select()"><button @click="copyLink()" :disabled="!linkUrl" class="bg-ink text-paper rounded-full px-4 text-sm">Copy</button></div>
+    <div class="mt-4 grid grid-cols-3 gap-2 text-sm" x-show="linkUrl">
+      <a :href="'https://wa.me/?text='+encodeURIComponent(linkMsg())" target="_blank" rel="noopener" class="border border-line rounded-full py-2 text-center"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>
+      <a :href="'https://t.me/share/url?url='+encodeURIComponent(linkUrl)+'&text='+encodeURIComponent(linkMsg().replace(linkUrl,''))" target="_blank" rel="noopener" class="border border-line rounded-full py-2 text-center"><i class="fa-brands fa-telegram mr-1"></i>Telegram</a>
+      <a :href="'mailto:'+(linkFor?.email||'')+'?subject='+encodeURIComponent('Your Shimehub wedding details form')+'&body='+encodeURIComponent(linkMsg())" class="border border-line rounded-full py-2 text-center"><i class="fa-solid fa-envelope mr-1"></i>Email</a></div>
+  </div></div>
 </body>
 </html>

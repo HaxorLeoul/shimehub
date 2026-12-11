@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" x-data="weddingSite()" x-init="init()" :lang="lang">
+<html lang="en" x-data="weddingSite()" x-init="init(); addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.shimeLayout) content.layout = e.data.shimeLayout })" :lang="lang">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -60,6 +60,7 @@ tailwind.config = { theme: { extend: {
   .title{letter-spacing:-.01em}
   :focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:8px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  main#top>footer,main#top>section:first-child{order:0}
 </style>
 </head>
 <body x-cloak>
@@ -100,7 +101,7 @@ tailwind.config = { theme: { extend: {
     </nav>
   </div>
 
-  <main id="top">
+  <main id="top" class="flex flex-col">
   <!-- Hero -->
   <section class="relative min-h-screen flex items-center justify-center text-center px-6 overflow-hidden text-white">
     <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="">
@@ -128,7 +129,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Welcome -->
-  <section id="welcome" class="max-w-3xl mx-auto px-6 py-24 text-center">
+  <section id="welcome"  x-show="on('welcome')" :style="'order:'+ord('welcome')" class="max-w-3xl mx-auto px-6 py-24 text-center">
     <p class="eyebrow mb-5" x-text="t('welcome')"></p>
     <p class="serif text-3xl md:text-4xl italic font-light leading-snug" x-text="tx(content,'welcome_message')"></p>
     <p class="mt-8 text-mute" x-text="t('requestPleasure')"></p>
@@ -136,7 +137,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Home tiles -->
-  <section class="px-5 md:px-8 pb-24">
+  <section class="px-5 md:px-8 pb-24" x-show="on('highlights')" :style="'order:'+ord('highlights')" >
     <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
       <template x-for="tile in tiles" :key="tile.key">
         <a :href="tile.href" class="tile relative block overflow-hidden rounded-2xl aspect-[4/5] md:aspect-[4/3] lg:aspect-[4/5]">
@@ -149,7 +150,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Story -->
-  <section id="story" class="bg-surface py-24 px-6" x-show="content.story_items?.length">
+  <section id="story" class="bg-surface py-24 px-6" x-show="on('story') && content.story_items?.length" :style="'order:'+ord('story')">
     <div class="max-w-3xl mx-auto">
       <div class="text-center mb-16"><p class="eyebrow mb-3" x-text="t('howItBegan')"></p><h2 class="title" x-text="t('ourStory')"></h2><div class="tick"></div></div>
       <div class="relative">
@@ -170,7 +171,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Schedule -->
-  <section id="schedule" class="py-24 px-6" x-show="content.schedule_items?.length">
+  <section id="schedule" class="py-24 px-6" x-show="on('schedule') && content.schedule_items?.length" :style="'order:'+ord('schedule')">
     <div class="max-w-4xl mx-auto">
       <div class="text-center mb-16"><p class="eyebrow mb-3" x-text="t('threeDays')"></p><h2 class="title" x-text="t('schedule')"></h2><div class="tick"></div></div>
       <div class="border-t border-line">
@@ -192,7 +193,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Where to Stay -->
-  <section id="stay" class="bg-surface py-24 px-6" x-show="content.accommodations_items?.length">
+  <section id="stay" class="bg-surface py-24 px-6" x-show="on('stay') && content.accommodations_items?.length" :style="'order:'+ord('stay')">
     <div class="max-w-6xl mx-auto">
       <div class="text-center mb-14"><p class="eyebrow mb-3" x-text="t('travelNotes')"></p><h2 class="title" x-text="t('whereToStay')"></h2><div class="tick"></div>
         <p class="text-mute max-w-xl mx-auto mt-8 leading-relaxed" x-text="t('stayIntro')"></p></div>
@@ -225,7 +226,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Registry & Dress -->
-  <section id="registry" class="py-24 px-6" x-show="content.registry_items?.length || content.dress_colors?.length">
+  <section id="registry" class="py-24 px-6" x-show="on('registry') && (content.registry_items?.length || content.dress_colors?.length)" :style="'order:'+ord('registry')">
     <div class="max-w-5xl mx-auto">
       <div class="text-center mb-14"><p class="eyebrow mb-3" x-text="t('yourPresence')"></p><h2 class="title" x-text="t('registryDress')"></h2><div class="tick"></div></div>
 
@@ -255,7 +256,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Gallery -->
-  <section id="gallery" class="bg-surface py-24 px-5 md:px-8" x-show="content.gallery_images?.length">
+  <section id="gallery" class="bg-surface py-24 px-5 md:px-8" x-show="on('gallery') && content.gallery_images?.length" :style="'order:'+ord('gallery')">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="t('momentsWeTreasure')"></p><h2 class="title" x-text="t('gallery')"></h2><div class="tick"></div></div>
       <div class="flex justify-center flex-wrap gap-2 mb-10">
@@ -273,7 +274,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- RSVP -->
-  <section id="rsvp" class="py-24 px-6">
+  <section id="rsvp"  x-show="on('rsvp')" :style="'order:'+ord('rsvp')" class="py-24 px-6">
     <div class="max-w-xl mx-auto">
       <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="content.rsvp_deadline ? (t('kindlyRespond') + ' ' + content.rsvp_deadline) : ''"></p><h2 class="title" x-text="t('rsvp')"></h2><div class="tick"></div>
         <p class="text-mute mt-8" x-text="t('rsvpSub')"></p></div>
@@ -303,7 +304,7 @@ tailwind.config = { theme: { extend: {
   </section>
 
   <!-- Guest book -->
-  <section class="bg-surface py-24 px-6">
+  <section class="bg-surface py-24 px-6" x-show="on('guestbook')" :style="'order:'+ord('guestbook')">
     <div class="max-w-2xl mx-auto">
       <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="t('leaveBlessing')"></p><h2 class="title" x-text="t('guestBook')"></h2><div class="tick"></div></div>
       <form @submit.prevent="submitGuestbook()" class="flex flex-col md:flex-row gap-3 mb-10">
@@ -462,7 +463,10 @@ function weddingSite(){
       out.push({ key:'rsvp', href:'#rsvp' });
       return out.map((o,i) => ({ ...o, img: g[i] || fb[i % fb.length] }));
     },
-    get navLinks(){ return this.tiles.map(x => ({ key:x.key, href:x.href })); },
+    get L(){ const d=['welcome','highlights','story','schedule','stay','registry','gallery','rsvp','guestbook']; const l=(Array.isArray(this.content.layout)?this.content.layout:[]).filter(x=>d.includes(x.key)); d.forEach(k=>{ if(!l.find(x=>x.key===k)) l.push({key:k,on:true}) }); return l; },
+    on(k){ const x=this.L.find(x=>x.key===k); return !x || x.on; },
+    ord(k){ return 10 + this.L.findIndex(x=>x.key===k); },
+    get navLinks(){ return this.tiles.filter(x => this.on(String(x.href||'').replace('#','')) ).map(x => ({ key:x.key, href:x.href })); },
   }
 }
 </script>

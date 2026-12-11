@@ -167,6 +167,18 @@ router.patch('/clients/:id', requireAdmin, (req, res) => {
 });
 
 // Reset a client's password and return a fresh temporary one.
+router.post('/clients/:id/edit-link', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const u = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'owner'").get(id);
+  if (!u) return res.status(404).json({ error: 'Client not found' });
+  const days = Math.min(60, Math.max(1, Number(req.body && req.body.days) || 14));
+  db.prepare('UPDATE edit_links SET revoked = 1 WHERE user_id = ?').run(id);   // one live link per client
+  const token = require('crypto').randomBytes(24).toString('base64url');
+  db.prepare(`INSERT INTO edit_links (token, user_id, expires_at) VALUES (?, ?, datetime('now', ?))`).run(token, id, `+${days} days`);
+  const origin = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+  res.json({ url: `${origin}/details/${token}`, days });
+});
+
 router.post('/clients/:id/reset-password', requireAdmin, (req, res) => {
   const user = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'owner'").get(req.params.id);
   if (!user) return res.status(404).json({ error: 'Client not found.' });

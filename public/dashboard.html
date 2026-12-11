@@ -32,6 +32,7 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
 </head>
 <body class="text-ink" x-cloak>
 
@@ -41,7 +42,7 @@
       <img src="assets/favicon.svg" class="w-6 h-6" alt="">
       <span class="font-display text-lg tracking-wide">Shimehub</span>
     </a>
-    <div class="flex items-center gap-4 text-sm">
+    <div class="flex items-center gap-4 text-sm" x-show="!editMode">
       <span x-show="user" x-text="user?.email" class="text-paper/60 hidden sm:inline"></span>
       <button @click="logout()" class="border border-paper/30 hover:bg-paper/10 px-4 py-2 rounded-full text-xs uppercase tracking-widest">Log out</button>
     </div>
@@ -49,9 +50,15 @@
 </header>
 
 <main class="max-w-7xl mx-auto px-6 py-8">
+  <template x-if="editMode==='link'"><div class="card p-6 md:p-8 mb-8 flex gap-5 items-start">
+    <div class="shrink-0 w-12 h-12 rounded-2xl grid place-items-center text-paper" style="background:linear-gradient(135deg,oklch(74% .12 85),oklch(42% .09 165))"><i class="fa-solid fa-lock"></i></div>
+    <div><p class="text-xs uppercase tracking-[.2em] text-ink/50">Secure details form · Shimehub</p>
+      <h1 class="font-display text-2xl md:text-3xl mt-1" x-text="linkError ? 'This link is no longer active' : 'Welcome' + (editName ? ', ' + editName : '') + '. Let’s build your wedding website.'"></h1>
+      <p class="text-sm text-ink/60 mt-2 max-w-2xl" x-text="linkError || 'Fill in each tab below, in English and, if you like, Amharic. Press Save as you go; you can come back to this private link any time before it expires. No account or password is needed.'"></p></div></div></template>
+  <template x-if="editMode==='admin'"><div class="card p-4 mb-6 flex flex-wrap gap-3 items-center justify-between"><p class="text-sm"><i class="fa-solid fa-user-pen mr-2"></i>Admin: editing details for <b x-text="editName || 'this client'"></b></p><span class="flex gap-4"><a :href="'/w/'+slug" target="_blank" class="text-sm underline">View site</a><a href="/admin.html" class="text-sm underline">Back to admin</a></span></div></template>
 
   <!-- Plan / subscription banner -->
-  <div class="p-6 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 card"
+  <div x-show="!editMode" class="p-6 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 card"
        :class="user?.planStatus === 'active' ? 'border-sage/40' : 'border-taupe/40'">
     <div>
       <p class="text-[.68rem] uppercase tracking-[.2em] font-semibold" :class="user?.planStatus === 'active' ? 'text-sage-deep' : 'text-taupe-dark'">
@@ -78,20 +85,39 @@
   <p x-show="payError" x-text="payError" class="text-red-700 text-sm mb-6"></p>
 
   <!-- Tabs -->
-  <div class="flex gap-2 mb-6 flex-wrap">
+  <div class="flex gap-2 mb-6 flex-wrap" x-show="!linkError">
+    <button @click="tab='builder'" :class="tab==='builder' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line"><i class="fa-solid fa-layer-group mr-1"></i>Page builder</button>
     <button @click="tab='basics'" :class="tab==='basics' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Basics</button>
     <button @click="tab='story'" :class="tab==='story' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Our Story</button>
     <button @click="tab='schedule'" :class="tab==='schedule' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Schedule</button>
     <button @click="tab='stay'" :class="tab==='stay' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Where to Stay</button>
     <button @click="tab='registry'" :class="tab==='registry' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Registry &amp; Dress</button>
     <button @click="tab='gallery'" :class="tab==='gallery' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Gallery</button>
-    <button @click="tab='rsvps'" :class="tab==='rsvps' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">RSVPs (<span x-text="rsvps.length"></span>)</button>
-    <button @click="tab='guestbook'" :class="tab==='guestbook' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Guest Book (<span x-text="guestbook.length"></span>)</button>
+    <button x-show="editMode!=='link'" @click="tab='rsvps'" :class="tab==='rsvps' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">RSVPs (<span x-text="rsvps.length"></span>)</button>
+    <button x-show="editMode!=='link'" @click="tab='guestbook'" :class="tab==='guestbook' && 'tab-active'" class="px-4 py-2 rounded-full text-sm font-medium border border-line">Guest Book (<span x-text="guestbook.length"></span>)</button>
   </div>
 
   <p class="text-sm text-ink/50 mb-4" x-show="tab!=='rsvps' && tab!=='guestbook'">Your public site: <a :href="'/w/' + user?.siteSlug" target="_blank" class="text-taupe-dark underline" x-text="location.origin + '/w/' + user?.siteSlug"></a></p>
 
   <!-- Basics -->
+  <section x-show="tab==='builder'" class="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
+    <div class="card p-6">
+      <h2 class="font-display text-xl font-semibold">Page builder</h2>
+      <p class="text-sm text-ink/60 mt-1">Turn sections on or off and move them up or down. The preview updates instantly; press Save to publish.</p>
+      <ul class="mt-5 space-y-2">
+        <template x-for="(sec,i) in content.layout||[]" :key="sec.key">
+          <li class="flex items-center gap-3 rounded-2xl border border-line px-3 py-3" :class="sec.on ? 'bg-white/70' : 'opacity-60'">
+            <div class="flex flex-col"><button @click="moveSec(i,-1)" :disabled="i===0" class="w-8 h-6 text-xs disabled:opacity-30" aria-label="Move up"><i class="fa-solid fa-chevron-up"></i></button><button @click="moveSec(i,1)" :disabled="i===content.layout.length-1" class="w-8 h-6 text-xs disabled:opacity-30" aria-label="Move down"><i class="fa-solid fa-chevron-down"></i></button></div>
+            <div class="flex-1 min-w-0"><p class="font-medium text-sm" x-text="secs[sec.key][0]"></p><p class="text-xs text-ink/50 truncate" x-text="secs[sec.key][1]"></p></div>
+            <button @click="sec.on=!sec.on; pushPreview()" role="switch" :aria-checked="sec.on" class="relative w-12 h-7 rounded-full transition-colors" :style="'background:'+(sec.on?'oklch(42% .09 165)':'oklch(85% .01 80)')"><span class="absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all" :style="'left:'+(sec.on?'22px':'2px')"></span></button>
+          </li></template></ul>
+      <button @click="saveContent()" class="mt-5 w-full bg-ink text-paper rounded-full py-3 font-medium">Save layout</button>
+      <p class="text-xs text-ink/50 mt-3">Edit each section’s words and photos in the tabs above.</p>
+    </div>
+    <div class="card p-3 overflow-hidden"><div class="flex justify-between items-center px-2 pb-2 text-xs text-ink/50"><span>Live preview</span><a :href="'/w/'+slug" target="_blank" class="underline">Open full site</a></div>
+      <iframe id="pv" :src="slug ? '/w/'+slug : 'about:blank'" @load="pushPreview()" class="w-full rounded-2xl bg-white" style="height:75vh;border:0" title="Wedding site preview"></iframe></div>
+  </section>
+
   <section x-show="tab==='basics'" class="card p-6 max-w-2xl">
     <h2 class="font-display text-xl font-semibold mb-4">Basics</h2>
     <div class="space-y-4">
@@ -104,7 +130,8 @@
       <div><label class="text-sm font-medium">Venue</label>
         <input x-model="content.venue" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.venue_am" class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div><label class="text-sm font-medium">Venue map — search text (e.g. "Bole Medhanealem Church, Addis Ababa")</label>
-        <input x-model="content.map_query" placeholder="Venue name and city" class="mt-1 w-full border rounded-xl px-3 py-2 border-line">
+        <input x-model="content.map_query" placeholder="Venue name and city" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"><div class="flex gap-2 mt-2 flex-wrap"><button type="button" @click="content.map_query = content.venue" class="text-xs border border-line rounded-full px-3 py-2">Use the venue name</button><button type="button" @click="hereVenue()" class="text-xs border border-line rounded-full px-3 py-2"><i class="fa-solid fa-location-crosshairs mr-1"></i>I’m at the venue: use my location</button></div>
+        <iframe x-show="content.map_query || content.venue" :src="mapSrc(content.map_query || content.venue)" loading="lazy" class="w-full h-56 rounded-xl border-0 mt-3" title="Venue map preview"></iframe>
         <p class="text-xs text-ink/40 mt-1">This powers the Google Map on your "Where to Stay" page. No API key needed — just type the place name and city.</p></div>
       <div><label class="text-sm font-medium">Welcome message</label>
         <textarea x-model="content.welcome_message" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.welcome_message_am" rows="3" class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></textarea></div>
@@ -167,7 +194,10 @@
           <input x-model="h.name" placeholder="Hotel name" class="border rounded-lg px-3 py-2 border-line">
           <input x-model="h.priceRange" placeholder="Price range (e.g. From 6,000 ETB / night)" class="border rounded-lg px-3 py-2 border-line">
           <input x-model="h.address" placeholder="Address" class="border rounded-lg px-3 py-2 border-line">
-          <input x-model="h.mapQuery" placeholder="Map search text (e.g. Hilton Addis Ababa)" class="border rounded-lg px-3 py-2 border-line">
+          <select @change="pickHotel(h,$event.target.value); $event.target.value=''" class="border rounded-lg px-3 py-2 border-line"><option value="">Choose a hotel to fill in automatically…</option><template x-for="x in hotels" :key="x[0]"><option :value="x[0]" x-text="x[0]"></option></template></select>
+          <input x-model="h.mapQuery" placeholder="Map address or place name (e.g. Hilton Addis Ababa)" class="border rounded-lg px-3 py-2 border-line">
+          <button type="button" @click="h.mapQuery = h.address" class="text-xs border border-line rounded-full px-3 py-2">Use the address above for the map</button>
+          <iframe x-show="h.mapQuery || h.address" :src="mapSrc(h.mapQuery || h.address)" loading="lazy" class="md:col-span-full w-full h-48 rounded-xl border-0" title="Hotel map preview"></iframe>
           <input x-model="h.link" placeholder="Booking link (optional)" class="md:col-span-2 border rounded-lg px-3 py-2 border-line">
           <textarea x-model="h.description" placeholder="Description / discount note" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="h.description_am"  rows="2" class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea>
           <button @click="content.accommodations_items.splice(i,1)" class="text-blush text-xs font-semibold text-left md:col-span-2">Remove</button>
@@ -273,7 +303,21 @@ function dashboardApp(){
     user: null, plan: null, content: {}, rsvps: [], guestbook: [], tab: 'basics',
     saved: false, paying: false, payError: '',
 
+    editMode: '', hdr: {}, editName: '', linkError: '', slug: '',
+    secs: { welcome:['Welcome message','Names, date and your invitation'], highlights:['Highlight tiles','Photo shortcuts to each part'], story:['Our story','Timeline of your relationship'], schedule:['Schedule','Events across the celebration days'], stay:['Where to stay','Hotels with maps'], registry:['Registry & dress code','Gifts and wedding colours'], gallery:['Gallery','Your photos'], rsvp:['RSVP','Guests confirm attendance'], guestbook:['Guest book','Blessings from guests'] },
+    hotels: [['Sheraton Addis','Taitu St, Addis Ababa'],['Hilton Addis Ababa','Menelik II Ave, Addis Ababa'],['Hyatt Regency Addis Ababa','Meskel Square, Addis Ababa'],['Ethiopian Skylight Hotel','Bole, near the airport, Addis Ababa'],['Radisson Blu Hotel Addis Ababa','Kazanchis, Addis Ababa'],['Marriott Executive Apartments Addis Ababa','Bole, Addis Ababa'],['Capital Hotel and Spa','Haile Gebresilassie Rd, Addis Ababa'],['Golden Tulip Addis Ababa','Bole, Addis Ababa'],['Haile Grand Addis Ababa','Wollo Sefer, Addis Ababa'],['Elilly International Hotel','Kazanchis, Addis Ababa'],['Best Western Plus Addis Ababa','Bole, Addis Ababa'],['Kuriftu Resort & Spa Bishoftu','Bishoftu, Oromia']],
+    fixLayout(){ const d=Object.keys(this.secs); const l=(Array.isArray(this.content.layout)?this.content.layout:[]).filter(x=>d.includes(x.key)); d.forEach(k=>{ if(!l.find(x=>x.key===k)) l.push({key:k,on:true}) }); this.content.layout=l; },
+    moveSec(i,dir){ const l=this.content.layout, j=i+dir; if(j<0||j>=l.length) return; [l[i],l[j]]=[l[j],l[i]]; this.pushPreview(); },
+    pushPreview(){ const f=document.getElementById('pv'); if(f&&f.contentWindow) f.contentWindow.postMessage({shimeLayout:JSON.parse(JSON.stringify(this.content.layout))}, location.origin); },
+    mapSrc(q){ return 'https://maps.google.com/maps?q='+encodeURIComponent(q||'Addis Ababa')+'&z=15&output=embed'; },
+    pickHotel(h,v){ const x=this.hotels.find(x=>x[0]===v); if(!x) return; h.name=x[0]; h.address=x[1]; h.mapQuery=x[0]+', '+x[1]; },
+    hereVenue(){ if(!navigator.geolocation) return alert('Location is not available on this device.'); navigator.geolocation.getCurrentPosition(p=>{ this.content.map_query=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6) },()=>alert('Please allow location access, or type the venue address instead.'),{enableHighAccuracy:true}); },
     async init(){
+      const tk = (location.pathname.match(/^\/details\/([\w-]{20,})/) || [])[1], cid = new URLSearchParams(location.search).get('client');
+      if (tk || cid) {
+        this.editMode = tk ? 'link' : 'admin'; this.hdr = tk ? { 'x-edit-token': tk } : { 'x-client-id': cid };
+        this.user = this.user || {}; await this.loadContent(); this.editName = this.content.couple_names || ''; if (cid) { await this.loadRsvps(); await this.loadGuestbook(); } return;
+      }
       const meRes = await fetch('/api/auth/me');
       if (!meRes.ok) { location.href = '/login.html'; return; }
       const me = await meRes.json();
@@ -290,9 +334,10 @@ function dashboardApp(){
     },
 
     async loadContent(){
-      const res = await fetch('/api/site/content');
+      const res = await fetch('/api/site/content', { headers: this.hdr });
+      if (!res.ok) { this.linkError = (await res.json().catch(()=>({}))).error || 'This link is not valid.'; return; }
       const data = await res.json();
-      this.content = data.content || {};
+      this.content = data.content || {}; this.slug = data.siteSlug; this.fixLayout();
       if (this.content.wedding_date) this.content.wedding_date = this.content.wedding_date.slice(0,10);
       for (const f of ['story_items','schedule_items','registry_items','dress_colors','gallery_images','accommodations_items']) {
         if (!Array.isArray(this.content[f])) this.content[f] = [];
@@ -300,7 +345,7 @@ function dashboardApp(){
     },
     async saveContent(){
       await fetch('/api/site/content', {
-        method: 'PUT', headers: {'Content-Type':'application/json'},
+        method: 'PUT', headers: {...this.hdr, 'Content-Type':'application/json'},
         body: JSON.stringify({
           coupleNames: this.content.couple_names, familyLine: this.content.family_line,
           weddingDate: this.content.wedding_date, venue: this.content.venue,
@@ -309,18 +354,18 @@ function dashboardApp(){
           translations: Object.fromEntries(Object.entries(this.content).filter(([k])=>/^(couple_names|family_line|venue|welcome_message)_am$/.test(k))), storyItems: this.content.story_items, scheduleItems: this.content.schedule_items,
           registryItems: this.content.registry_items, dressColors: this.content.dress_colors,
           galleryImages: this.content.gallery_images,
-          accommodationsItems: this.content.accommodations_items, mapQuery: this.content.map_query,
+          accommodationsItems: this.content.accommodations_items, layout: this.content.layout, mapQuery: this.content.map_query,
         })
       });
       this.saved = true; setTimeout(()=> this.saved=false, 2000);
     },
 
-    async loadRsvps(){ const r = await fetch('/api/site/rsvps'); this.rsvps = (await r.json()).rsvps; },
-    async toggleCheckIn(r){ await fetch('/api/site/rsvps/'+r.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({checkedIn: !r.checked_in})}); this.loadRsvps(); },
-    async deleteRsvp(id){ await fetch('/api/site/rsvps/'+id, {method:'DELETE'}); this.loadRsvps(); },
+    async loadRsvps(){ const r = await fetch('/api/site/rsvps',{headers:this.hdr}); this.rsvps = (await r.json()).rsvps; },
+    async toggleCheckIn(r){ await fetch('/api/site/rsvps/'+r.id, {method:'PATCH', headers:{...this.hdr,'Content-Type':'application/json'}, body: JSON.stringify({checkedIn: !r.checked_in})}); this.loadRsvps(); },
+    async deleteRsvp(id){ await fetch('/api/site/rsvps/'+id, {method:'DELETE',headers:this.hdr}); this.loadRsvps(); },
 
-    async loadGuestbook(){ const r = await fetch('/api/site/guestbook'); this.guestbook = (await r.json()).messages; },
-    async deleteMessage(id){ await fetch('/api/site/guestbook/'+id, {method:'DELETE'}); this.loadGuestbook(); },
+    async loadGuestbook(){ const r = await fetch('/api/site/guestbook',{headers:this.hdr}); this.guestbook = (await r.json()).messages; },
+    async deleteMessage(id){ await fetch('/api/site/guestbook/'+id, {method:'DELETE',headers:this.hdr}); this.loadGuestbook(); },
 
     async subscribe(){
       this.paying = true; this.payError = '';

@@ -73,6 +73,15 @@ CREATE TABLE IF NOT EXISTS payments (
   verified_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS edit_links (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL,
+  last_used_at TEXT,
+  revoked INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
@@ -83,6 +92,7 @@ CREATE TABLE IF NOT EXISTS settings (
 // columns existed, add them without touching any data already there.
 const existingCols = db.prepare("PRAGMA table_info(site_content)").all().map((c) => c.name);
 const migrations = {
+  layout: `ALTER TABLE site_content ADD COLUMN layout TEXT NOT NULL DEFAULT '[]'`,
   translations: `ALTER TABLE site_content ADD COLUMN translations TEXT NOT NULL DEFAULT '{}'`,
   family_line: `ALTER TABLE site_content ADD COLUMN family_line TEXT NOT NULL DEFAULT 'Together with their families'`,
   rsvp_deadline: `ALTER TABLE site_content ADD COLUMN rsvp_deadline TEXT NOT NULL DEFAULT 'October 1st'`,

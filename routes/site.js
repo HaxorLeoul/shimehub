@@ -1,10 +1,10 @@
 const express = require('express');
 const db = require('../db');
-const { requireAuth } = require('../middleware');
+const { requireAuth, contentAuth } = require('../middleware');
 
 const router = express.Router();
 
-const JSON_FIELDS = ['story_items', 'schedule_items', 'registry_items', 'dress_colors', 'gallery_images', 'accommodations_items'];
+const JSON_FIELDS = ['story_items', 'schedule_items', 'registry_items', 'dress_colors', 'gallery_images', 'accommodations_items', 'layout'];
 
 function parseContent(row) {
   if (!row) return row;
@@ -67,17 +67,17 @@ router.get('/public/:slug/guestbook', (req, res) => {
 
 // ================= Owner dashboard (auth required) =================
 
-router.get('/content', requireAuth, (req, res) => {
-  const content = db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(req.session.userId);
-  const user = db.prepare('SELECT site_slug, plan, plan_status FROM users WHERE id = ?').get(req.session.userId);
+router.get('/content', contentAuth, (req, res) => {
+  const content = db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(req.editUserId);
+  const user = db.prepare('SELECT site_slug, plan, plan_status FROM users WHERE id = ?').get(req.editUserId);
   res.json({ content: parseContent(content), siteSlug: user.site_slug, plan: user.plan, planStatus: user.plan_status });
 });
 
-router.put('/content', requireAuth, (req, res) => {
+router.put('/content', contentAuth, (req, res) => {
   const {
     coupleNames, familyLine, weddingDate, venue, welcomeMessage, rsvpDeadline,
     primaryColor, accentColor, storyItems, scheduleItems, registryItems, dressColors, galleryImages,
-    accommodationsItems, mapQuery, translations,
+    accommodationsItems, mapQuery, translations, layout,
   } = req.body || {};
 
   db.prepare(
@@ -98,6 +98,7 @@ router.put('/content', requireAuth, (req, res) => {
        accommodations_items = COALESCE(?, accommodations_items),
        map_query = COALESCE(?, map_query),
        translations = COALESCE(?, translations),
+       layout = COALESCE(?, layout),
        updated_at = datetime('now')
      WHERE user_id = ?`
   ).run(
@@ -110,18 +111,19 @@ router.put('/content', requireAuth, (req, res) => {
     accommodationsItems !== undefined ? JSON.stringify(accommodationsItems) : null,
     mapQuery !== undefined ? mapQuery : null,
     translations && typeof translations === 'object' ? JSON.stringify(Object.fromEntries(Object.entries(translations).filter(([k]) => /_am$/.test(k)).map(([k, v]) => [k, String(v ?? '').slice(0, 2000)]))) : null,
-    req.session.userId
+    Array.isArray(layout) ? JSON.stringify(layout.slice(0, 20).map((x) => ({ key: String(x.key || '').slice(0, 20), on: !!x.on }))) : null,
+    req.editUserId
   );
   res.json({ ok: true });
 });
 
-router.get('/rsvps', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM rsvps WHERE user_id = ? ORDER BY created_at DESC').all(req.session.userId);
+router.get('/rsvps', contentAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM rsvps WHERE user_id = ? ORDER BY created_at DESC').all(req.editUserId);
   res.json({ rsvps: rows });
 });
 
-router.patch('/rsvps/:id', requireAuth, (req, res) => {
-  const rsvp = db.prepare('SELECT * FROM rsvps WHERE id = ? AND user_id = ?').get(req.params.id, req.session.userId);
+router.patch('/rsvps/:id', contentAuth, (req, res) => {
+  const rsvp = db.prepare('SELECT * FROM rsvps WHERE id = ? AND user_id = ?').get(req.params.id, req.editUserId);
   if (!rsvp) return res.status(404).json({ error: 'RSVP not found.' });
   const { checkedIn, approved } = req.body || {};
   db.prepare(
@@ -134,18 +136,18 @@ router.patch('/rsvps/:id', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-router.delete('/rsvps/:id', requireAuth, (req, res) => {
-  db.prepare('DELETE FROM rsvps WHERE id = ? AND user_id = ?').run(req.params.id, req.session.userId);
+router.delete('/rsvps/:id', contentAuth, (req, res) => {
+  db.prepare('DELETE FROM rsvps WHERE id = ? AND user_id = ?').run(req.params.id, req.editUserId);
   res.json({ ok: true });
 });
 
-router.get('/guestbook', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM guestbook WHERE user_id = ? ORDER BY created_at DESC').all(req.session.userId);
+router.get('/guestbook', contentAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM guestbook WHERE user_id = ? ORDER BY created_at DESC').all(req.editUserId);
   res.json({ messages: rows });
 });
 
-router.delete('/guestbook/:id', requireAuth, (req, res) => {
-  db.prepare('DELETE FROM guestbook WHERE id = ? AND user_id = ?').run(req.params.id, req.session.userId);
+router.delete('/guestbook/:id', contentAuth, (req, res) => {
+  db.prepare('DELETE FROM guestbook WHERE id = ? AND user_id = ?').run(req.params.id, req.editUserId);
   res.json({ ok: true });
 });
 

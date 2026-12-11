@@ -182,3 +182,15 @@ backs up `shimehub.db` to S3-compatible storage (Cloudflare R2, Backblaze B2, AW
 - Admin overview: 6-month revenue chart, new couples (30 days), guests attending/declined, guest book total, pending payments, and a list of subscriptions expiring within 14 days with one-tap renewal email.
 - Admin clients: live search (name, email, site), status filter, CSV export. Payments: CSV export.
 - Landing, login, signup and payment-return pages share the glass + OKLCH layer (public/glass.css).
+
+## v4 updates
+- Admin > Clients > "Edit details": the admin fills in or edits a couple's full wedding content (every tab, English + Amharic) without needing their password.
+- Admin > Clients > "Details link": creates a private link like https://your-domain/details/Xk3...; the couple fills in their details with no login.
+  Links last 7–60 days, only the newest link per client works, and the page is marked noindex with no referrer. Share by Copy, WhatsApp, Telegram or Email with a ready-written message.
+- Set PUBLIC_URL (e.g. https://shimehub.et) in .env so links always use your real domain.
+
+## v5 updates
+- Page builder tab (dashboard, admin edit mode and client link): show/hide and reorder the 9 wedding-page sections with a live preview; saved to the new `layout` column (auto-migrated).
+- Where to stay: pick from a list of Addis Ababa hotels to fill name/address/map, or type any map address; live Google map preview under each hotel.
+- Venue: "Use the venue name", "I'm at the venue: use my location" (GPS), and a live map preview.
+- Full admin control: admin edit mode now includes the couple's RSVPs (check-in, delete) and guest book (delete), plus a View site link.

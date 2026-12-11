@@ -45,6 +45,12 @@ app.use('/api/admin', adminRoutes);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Public tenant wedding site route: /w/:slug -> site.html (reads the slug from the URL)
+app.get('/details/:token', (req, res) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
 app.get('/w/:slug', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'site.html'));
 });
