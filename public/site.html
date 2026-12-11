@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title id="pageTitle">Wedding | Shimehub</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<script src="/theme.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+Ethiopic:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>
 tailwind.config = { theme: { extend: {
-  colors: { ink:'#1F1D1A', mute:'#6F6A63', surface:'#F7F5F1', line:'#E8E4DD' },
+  colors: SHIME_SITE_COLORS,
   fontFamily: { serif:['"Cormorant Garamond"','serif'], amharic:['"Noto Serif Ethiopic"','serif'], sans:['"Jost"','sans-serif'] }
 }}}
 </script>
@@ -62,8 +63,10 @@ tailwind.config = { theme: { extend: {
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   main#top>footer,main#top>section:first-child{order:0}
 </style>
+<meta name="theme-color" content="#fbf7f0">
+<link rel="stylesheet" href="/theme.css">
 </head>
-<body x-cloak>
+<body x-cloak data-page="site">
 
 <template x-if="loadError">
   <div class="min-h-screen flex items-center justify-center px-6 text-center">
@@ -86,6 +89,7 @@ tailwind.config = { theme: { extend: {
         <nav class="hidden lg:flex items-center gap-8">
           <template x-for="l in navLinks" :key="l.key"><a :href="l.href" class="navlink" x-text="t(l.key)"></a></template>
         </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon ic-moon" aria-hidden="true"></i><i class="fa-solid fa-sun ic-sun" aria-hidden="true"></i></button>
         <button @click="lang = lang==='en' ? 'am' : 'en'" class="text-[.7rem] tracking-widest font-medium border border-current rounded-full px-3.5 py-1.5 opacity-90 hover:opacity-100">
           <span x-text="lang==='en' ? 'አማርኛ' : 'ENGLISH'"></span>
         </button>
@@ -179,7 +183,7 @@ tailwind.config = { theme: { extend: {
           <div class="grid md:grid-cols-[190px_1fr] gap-2 md:gap-10 py-8 border-b border-line">
             <div>
               <p class="serif text-2xl" x-text="tx(ev,'day')"></p>
-              <p class="text-sm tracking-[.15em] uppercase" style="color:var(--accent)" x-text="ev.time"></p>
+              <p class="text-sm tracking-[.15em] uppercase" style="color:var(--accent)" x-text="fmtTime(ev.time)"></p>
             </div>
             <div>
               <h3 class="serif text-3xl" x-text="tx(ev,'title')"></h3>
@@ -213,10 +217,10 @@ tailwind.config = { theme: { extend: {
             <iframe class="w-full h-44" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               :src="'https://www.google.com/maps?q=' + encodeURIComponent(h.mapQuery || h.address || h.name) + '&output=embed'"></iframe>
             <div class="p-7 flex-1 flex flex-col">
-              <h4 class="serif text-3xl" x-text="h.name"></h4>
-              <p class="text-xs text-mute mt-1"><i class="fa-solid fa-location-dot mr-1" style="color:var(--accent)"></i><span x-text="h.address"></span></p>
+              <h4 class="serif text-3xl" x-text="tx(h,'name')"></h4>
+              <p class="text-xs text-mute mt-1"><i class="fa-solid fa-location-dot mr-1" style="color:var(--accent)"></i><span x-text="tx(h,'address')"></span></p>
               <p class="text-mute mt-4 leading-relaxed flex-1" x-text="tx(h,'description')"></p>
-              <p class="mt-5 text-sm font-medium" x-text="h.priceRange"></p>
+              <p class="mt-5 text-sm font-medium" x-text="tx(h,'priceRange')"></p>
               <a x-show="h.link" :href="h.link" target="_blank" rel="noopener" class="btn btn-primary mt-5 !py-3" x-text="t('bookNow')"></a>
             </div>
           </div>
@@ -247,7 +251,7 @@ tailwind.config = { theme: { extend: {
             <p class="text-mute mt-2 mb-5 leading-relaxed" x-text="tx(r,'description')"></p>
             <div class="flex items-center justify-between bg-surface rounded-lg px-4 py-3 text-sm">
               <span x-text="r.bank + ' · ' + r.account"></span>
-              <button @click="copyText(r.bank + ' ' + r.account)" class="text-xs font-semibold uppercase tracking-wider ml-3 flex-shrink-0" style="color:var(--primary)">Copy</button>
+              <button @click="copyText(r.bank + ' ' + r.account)" class="text-xs font-semibold uppercase tracking-wider ml-3 flex-shrink-0" style="color:var(--primary)" x-text="t('copy')">Copy</button>
             </div>
           </div>
         </template>
@@ -260,9 +264,9 @@ tailwind.config = { theme: { extend: {
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="t('momentsWeTreasure')"></p><h2 class="title" x-text="t('gallery')"></h2><div class="tick"></div></div>
       <div class="flex justify-center flex-wrap gap-2 mb-10">
-        <button @click="galleryFilter='All'" :class="galleryFilter==='All' ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border">All</button>
+        <button @click="galleryFilter='All'" :class="galleryFilter==='All' ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border" x-text="t('all')"></button>
         <template x-for="cat in galleryCategories" :key="cat">
-          <button @click="galleryFilter=cat" :class="galleryFilter===cat ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border" x-text="cat"></button>
+          <button @click="galleryFilter=cat" :class="galleryFilter===cat ? 'bg-ink text-white border-ink' : 'border-line text-mute bg-white'" class="px-5 py-2 text-xs uppercase tracking-widest rounded-full border" x-text="catLabel(cat)"></button>
         </template>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
@@ -276,7 +280,7 @@ tailwind.config = { theme: { extend: {
   <!-- RSVP -->
   <section id="rsvp"  x-show="on('rsvp')" :style="'order:'+ord('rsvp')" class="py-24 px-6">
     <div class="max-w-xl mx-auto">
-      <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="content.rsvp_deadline ? (t('kindlyRespond') + ' ' + content.rsvp_deadline) : ''"></p><h2 class="title" x-text="t('rsvp')"></h2><div class="tick"></div>
+      <div class="text-center mb-10"><p class="eyebrow mb-3" x-text="content.rsvp_deadline ? (t('kindlyRespond') + ' ' + tx(content,'rsvp_deadline')) : ''"></p><h2 class="title" x-text="t('rsvp')"></h2><div class="tick"></div>
         <p class="text-mute mt-8" x-text="t('rsvpSub')"></p></div>
 
       <template x-if="!rsvpSent">
@@ -326,6 +330,13 @@ tailwind.config = { theme: { extend: {
     <p class="serif text-4xl text-white mb-2" x-text="tx(content,'couple_names')"></p>
     <p x-text="formattedDate"></p>
     <p class="mt-6 text-xs tracking-wide">Made with love · Built with <a href="/" class="underline">Shimehub</a></p>
+    <div class="addis-wrap mt-6 text-white">
+      <a class="addis-btn" href="tel:+251940182503" data-addis-contact aria-label="Developed by Addis Software">
+      <span class="addis-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 14h8"/></svg></span>
+      <span class="addis-text"><small>Developed by</small><strong>Addis Software</strong></span>
+      <span class="addis-action"><i class="fa-solid fa-phone icon-call" aria-hidden="true"></i><i class="fa-brands fa-whatsapp icon-wa" aria-hidden="true"></i></span>
+    </a>
+    </div>
   </footer>
 
   <!-- Lightbox -->
@@ -363,14 +374,17 @@ function weddingSite(){
       kindlyRespond:{en:'Kindly respond by',am:'እባክዎ ምላሽ ይስጡ እስከ'},
       rsvpSub:{en:'We would be honored to have you join us',am:'እርስዎ አብረውን መገኘት ትልቅ ክብር ይሆንልናል'},
       yourName:{en:'Full Name',am:'ሙሉ ስም'}, email:{en:'Email',am:'ኢሜይል'}, phone:{en:'Phone',am:'ስልክ'},
-      joyfullyAccept:{en:'Joyfully Accept',am:'በደስታ እቀበላለሁ'}, regretfullyDecline:{en:'Regretfully Decline',am:'በአዝኖት አልችልም'},
+      joyfullyAccept:{en:'Joyfully Accept',am:'በደስታ እቀበላለሁ'}, regretfullyDecline:{en:'Regretfully Decline',am:'በሐዘን አልችልም'},
       numGuests:{en:'Number of guests',am:'የእንግዶች ብዛት'}, messageOptional:{en:'Message for the Couple',am:'መልእክት (አማራጭ)'},
       submit:{en:'Send RSVP',am:'ላክ'}, thankYou:{en:'Thank you! Your RSVP has been received.',am:'እናመሰግናለን! ማረጋገጫዎ ደርሶናል።'},
       guestBook:{en:'Guest Book',am:'የእንግዶች መጽሐፍ'}, leaveBlessing:{en:'Leave your blessing',am:'በረከትዎን ይተዉ'},
       leaveMessage:{en:'Leave a message',am:'መልእክት ይተዉ'}, post:{en:'Post Message',am:'ላክ'},
-      firstMessage:{en:'Be the first to leave a message!',am:'መጀመሪያው መልእክት ትቺ ይሁኑ!'},
+      firstMessage:{en:'Be the first to leave a message!',am:'መጀመሪያው መልእክት ጻፊ ይሁኑ!'},
+      all:{en:'All',am:'ሁሉም'}, copy:{en:'Copy',am:'ቅዳ'},
       days:{en:'Days',am:'ቀናት'}, hours:{en:'Hours',am:'ሰዓታት'}, minutes:{en:'Minutes',am:'ደቂቃዎች'}, seconds:{en:'Seconds',am:'ሰከንዶች'},
     },
+    catLabel(cat){ const g=(this.content.gallery_images||[]).find(x=>x.category===cat); return g ? this.tx(g,'category') : cat; },
+    fmtTime(v){ v=String(v||''); return this.lang==='am' ? v.replace(/\b(\d{1,2}:\d{2})\s*AM\b/i,'$1 ጥዋት').replace(/\b(\d{1,2}:\d{2})\s*PM\b/i,'$1 ከሰዓት') : v; },
     t(key){ return this.dict[key] ? this.dict[key][this.lang] : key; },
 
     get galleryCategories(){

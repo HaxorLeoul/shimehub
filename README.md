@@ -199,3 +199,12 @@ backs up `shimehub.db` to S3-compatible storage (Cloudflare R2, Backblaze B2, AW
 - Admin overview rebuilt (fixes charts squeezed inside the stat cards): quick actions, 4 KPI cards with sub-stats,
   revenue chart, subscription-status donut, new-couples chart, at-a-glance list (incl. Chapa connection),
   recent activity feed, top wedding sites by RSVPs, and subscriptions expiring in 14 days.
+
+## Automatic English ⇄ Amharic translation
+
+When a client (or you, from the admin) presses **Save**, anything written in only one language is translated into the other with Google Translate:
+names, venue, welcome message, RSVP deadline, story, schedule, hotels (name, address, price, description), registry, wedding colours and gallery categories.
+Amharic typed into an English box is detected and moved across. Amharic you edit by hand is never overwritten; auto-generated Amharic is refreshed when the English changes.
+Older sites are filled in the first time a guest opens them.
+
+Set `GOOGLE_TRANSLATE_API_KEY` (Google Cloud → Cloud Translation API) for the official, reliable service. Without it the app uses the free public endpoint, which works but can be rate-limited.

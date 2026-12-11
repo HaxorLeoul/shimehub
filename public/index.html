@@ -6,13 +6,14 @@
 <title>Shimehub | Beautiful Ethiopian Wedding Websites</title>
 <meta name="description" content="Create a bilingual, Habesha-inspired wedding website with RSVP, guest book, maps and QR check-in. Pay securely with Chapa.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="/theme.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Noto+Serif+Ethiopic:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>
 tailwind.config = { theme: { extend: {
-  colors: { paper:'#FBF7F0', ink:'#2B271F', line:'#E4DCC9', taupe:{DEFAULT:'#A88B5C',dark:'#7C6640',light:'#D9C79C'}, sage:{DEFAULT:'#6B7458',deep:'#4B5240'}, blush:'#C98A7A' },
+  colors:SHIME_COLORS,
   fontFamily: { display:['"Playfair Display"','serif'], sans:['"Jost"','sans-serif'] }
 }}}
 </script>
@@ -26,11 +27,13 @@ tailwind.config = { theme: { extend: {
 </style>
 <link rel="stylesheet" href="/glass.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fbf7f0">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body class="text-ink">
 
 <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-line">
-  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
     <a href="/" class="flex items-center gap-2">
       <img src="assets/favicon.svg" class="w-7 h-7" alt="Shimehub">
       <span class="font-display text-xl tracking-wide">Shimehub</span>
@@ -40,9 +43,10 @@ tailwind.config = { theme: { extend: {
       <a href="#pricing" class="hover:text-taupe-dark">Pricing</a>
       <a href="#faq" class="hover:text-taupe-dark">FAQ</a>
     </nav>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon ic-moon" aria-hidden="true"></i><i class="fa-solid fa-sun ic-sun" aria-hidden="true"></i></button>
       <a href="/login.html" class="text-sm font-medium text-ink/80 hover:text-taupe-dark">Log in</a>
-      <a href="/signup.html" class="bg-ink text-paper text-sm font-medium px-5 py-2.5 rounded-full hover:bg-sage-deep transition">Get Started</a>
+      <a href="/signup.html" class="bg-ink text-paper text-sm font-medium px-4 sm:px-5 py-2.5 rounded-full hover:bg-sage-deep transition">Get Started</a>
     </div>
   </div>
 </header>
@@ -172,6 +176,13 @@ tailwind.config = { theme: { extend: {
 
 <footer class="bg-ink text-paper/70 py-10 text-center text-sm">
   <p>© <span id="year"></span> Shimehub. Made with <i class="fa-solid fa-heart text-blush"></i> in Addis Ababa.</p>
+  <div class="addis-wrap mt-6">
+    <a class="addis-btn" href="tel:+251940182503" data-addis-contact aria-label="Developed by Addis Software">
+      <span class="addis-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 14h8"/></svg></span>
+      <span class="addis-text"><small>Developed by</small><strong>Addis Software</strong></span>
+      <span class="addis-action"><i class="fa-solid fa-phone icon-call" aria-hidden="true"></i><i class="fa-brands fa-whatsapp icon-wa" aria-hidden="true"></i></span>
+    </a>
+  </div>
 </footer>
 
 <script>

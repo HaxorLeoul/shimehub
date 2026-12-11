@@ -1,0 +1,286 @@
+/* =====================================================================
+   Shimehub · theme.css
+   - Light / dark palette (CSS variables drive the Tailwind colors)
+   - Glass-morphism theme toggle
+   - "Developed by Addis Software" contact button
+   ===================================================================== */
+
+/* ---------- 1. Palette tokens (RGB triplets so Tailwind opacity works) ---------- */
+:root {
+  --c-paper: 251 247 240;
+  --c-ink: 43 39 31;
+  --c-line: 228 220 201;
+  --c-taupe: 168 139 92;
+  --c-taupe-dark: 124 102 64;
+  --c-taupe-light: 217 199 156;
+  --c-sage: 107 116 88;
+  --c-sage-deep: 75 82 64;
+  --c-blush: 201 138 122;
+  /* wedding-site (site.html) tokens */
+  --c-mute: 111 106 99;
+  --c-surface: 247 245 241;
+  --c-site-line: 232 228 221;
+  --c-site-ink: 31 29 26;
+  --c-panel: 255 255 255;           /* what `bg-white` becomes */
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --c-paper: 20 18 15;
+  --c-ink: 243 237 224;
+  --c-line: 62 56 46;
+  --c-taupe: 196 164 108;
+  --c-taupe-dark: 219 189 134;
+  --c-taupe-light: 217 199 156;
+  --c-sage: 144 156 118;
+  --c-sage-deep: 156 174 126;
+  --c-blush: 222 160 144;
+  --c-mute: 172 165 154;
+  --c-surface: 26 23 19;
+  --c-site-line: 58 52 42;
+  --c-site-ink: 243 237 224;
+  --c-panel: 30 27 22;
+  color-scheme: dark;
+
+  /* glass.css / dashboard / site.html variables */
+  --ink: oklch(93% .015 85);
+  --paper: oklch(17% .012 70);
+  --mute: oklch(72% .012 80);
+  --glass: color-mix(in oklch, white 7%, transparent);
+  --glass-brd: color-mix(in oklch, white 13%, transparent);
+  --shadow: 0 1px 1px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .35), 0 24px 60px rgb(0 0 0 / .3);
+}
+
+/* ---------- 2. Dark-mode surface overrides ---------- */
+html[data-theme="dark"] body:not([data-page="site"]) {
+  background:
+    radial-gradient(1000px 600px at 90% -10%, oklch(30% .05 85 / .55), transparent 60%),
+    radial-gradient(800px 600px at -10% 30%, oklch(27% .05 165 / .55), transparent 60%),
+    #14120f !important;
+  background-attachment: fixed !important;
+  color: oklch(93% .015 85) !important;
+}
+html[data-theme="dark"] .bg-white { background-color: rgb(var(--c-panel)) !important; }
+html[data-theme="dark"] .bg-white\/70 { background-color: rgb(255 255 255 / .06) !important; }
+html[data-theme="dark"] .bg-surface { background-color: rgb(var(--c-surface)) !important; }
+
+html[data-theme="dark"] .card {
+  background: color-mix(in oklch, white 7%, transparent) !important;
+  border-color: color-mix(in oklch, white 12%, transparent) !important;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+html[data-theme="dark"] .glass,
+html[data-theme="dark"] form {
+  background: color-mix(in oklch, white 7%, transparent);
+  border-color: color-mix(in oklch, white 12%, transparent);
+  box-shadow: 0 12px 34px rgb(0 0 0 / .4);
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .field {
+  background: rgb(255 255 255 / .06) !important;
+  border-color: rgb(var(--c-line)) !important;
+  color: rgb(var(--c-ink));
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: rgb(var(--c-ink) / .38); }
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] .field:focus {
+  border-color: rgb(var(--c-taupe)) !important;
+  box-shadow: 0 0 0 4px rgb(var(--c-taupe) / .2);
+}
+html[data-theme="dark"] .text-red-700 { color: #f1948a; }
+html[data-theme="dark"] thead.bg-paper { background-color: rgb(255 255 255 / .05) !important; }
+html[data-theme="dark"] img:not([src$=".svg"]) { filter: brightness(.92) contrast(1.02); }
+
+/* Sections / bars that are dark in BOTH modes keep light text */
+html[data-theme="dark"] .bg-sage-deep {
+  background-color: rgb(32 40 31) !important;
+  --c-paper: 251 247 240;
+}
+html[data-theme="dark"] footer.bg-ink,
+html[data-theme="dark"] header.bg-ink {
+  background-color: rgb(11 10 8) !important;
+  --c-ink: 11 10 8;
+  --c-paper: 251 247 240;
+  border-color: rgb(255 255 255 / .08);
+}
+html[data-theme="dark"] header.bg-ink { border-bottom: 1px solid rgb(255 255 255 / .08); }
+
+/* wedding-site pills: active state keeps readable text */
+html[data-theme="dark"] .bg-ink.text-white { color: rgb(var(--c-paper)); }
+html[data-theme="dark"] header.bg-white {
+  background: color-mix(in oklch, black 55%, transparent) !important;
+}
+html[data-theme="dark"] .btn-ghost:hover { background: rgb(255 255 255 / .92); color: #1f1d1a; }
+
+/* smooth cross-fade only while switching */
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease !important;
+}
+
+/* ---------- 3. Glass-morphism theme toggle ---------- */
+.theme-toggle {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, currentColor 16%, transparent), color-mix(in srgb, currentColor 4%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    0 6px 18px -6px rgb(0 0 0 / .35),
+    inset 0 1px 0 rgb(255 255 255 / .45),
+    inset 0 -1px 0 rgb(0 0 0 / .08);
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, border-color .3s;
+}
+.theme-toggle::before {            /* soft glow that follows the mode */
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 30% 25%, rgb(255 214 120 / .55), transparent 55%);
+  opacity: .0;
+  transition: opacity .4s;
+  z-index: -1;
+}
+.theme-toggle:hover { transform: translateY(-1px) scale(1.06); border-color: color-mix(in srgb, currentColor 42%, transparent); }
+.theme-toggle:hover::before { opacity: .7; }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle i {
+  grid-area: 1 / 1;
+  font-size: 15px;
+  line-height: 1;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+}
+.theme-toggle .ic-sun  { opacity: 0; transform: rotate(-90deg) scale(.4); color: #f6c75a; }
+.theme-toggle .ic-moon { opacity: 1; transform: none; }
+html[data-theme="dark"] .theme-toggle .ic-sun  { opacity: 1; transform: none; }
+html[data-theme="dark"] .theme-toggle .ic-moon { opacity: 0; transform: rotate(90deg) scale(.4); }
+html[data-theme="dark"] .theme-toggle::before { background: radial-gradient(circle at 30% 25%, rgb(255 200 90 / .5), transparent 55%); }
+
+/* pages without a header (login / signup / payment) */
+.theme-toggle--fixed {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 60;
+  color: rgb(var(--c-ink));
+}
+
+/* ---------- 4. "Developed by Addis Software" button ---------- */
+.addis-btn {
+  --g-gold: #d4ab52;
+  --g-green: #1c8c68;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .42rem .45rem .42rem .5rem;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.1;
+  background: linear-gradient(135deg, color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 3%, transparent));
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: 0 10px 28px -10px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.addis-btn::before {              /* gold → green gradient hairline */
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--g-gold), transparent 38%, transparent 62%, var(--g-green));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.addis-btn::after {               /* shimmer sweep */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .38) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: addis-shimmer 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+.addis-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -10px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .45); }
+.addis-btn:hover::after { animation: none; transform: translateX(130%); transition: transform .8s ease; }
+.addis-btn:active { transform: scale(.97); }
+
+.addis-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--g-gold), var(--g-green));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 4px 10px -3px rgb(0 0 0 / .4);
+}
+.addis-mark svg { width: 18px; height: 18px; }
+
+.addis-text { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.addis-text small {
+  font-size: .6rem;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  opacity: .62;
+  font-weight: 500;
+}
+.addis-text strong {
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+}
+
+.addis-action {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--g-green), #0f6b4f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 4px 10px -3px rgb(0 0 0 / .4);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.addis-btn:hover .addis-action { transform: rotate(-12deg) scale(1.1); }
+.addis-action i { grid-area: 1 / 1; font-size: 15px; }
+.addis-action .icon-wa { display: none; font-size: 18px; }
+html[data-device="desktop"] .addis-action .icon-call { display: none; }
+html[data-device="desktop"] .addis-action .icon-wa { display: block; }
+html[data-device="desktop"] .addis-action { background: linear-gradient(145deg, #25d366, #128c7e); }
+
+.addis-wrap { display: flex; justify-content: center; }
+
+@keyframes addis-shimmer {
+  0%, 62% { transform: translateX(-130%); }
+  100%    { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .addis-btn::after { animation: none; }
+  .theme-toggle, .theme-toggle i, .addis-btn, .addis-action { transition: none !important; }
+}

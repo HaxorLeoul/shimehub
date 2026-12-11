@@ -256,7 +256,7 @@ function adminApp(){
     async makeLink(u){ this.linkFor=u; this.linkUrl=''; this.linkBusy=true;
       const r=await fetch('/api/admin/clients/'+u.id+'/edit-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:this.linkDays})});
       const d=await r.json(); this.linkBusy=false; if(!r.ok) return this.showToast(d.error||'Could not create link'); this.linkUrl=d.url; },
-    linkMsg(){ const n=this.linkFor?.full_name||''; return `Hello${n?' '+n:''},\n\nThank you for choosing Shimehub. Please use your private link below to fill in your wedding details (names, date, venue, story, schedule and photos). No account or password is needed, and you can save and return any time within ${this.linkDays} days.\n\n${this.linkUrl}\n\nPlease keep this link private.\n\nShimehub · Ethiopian wedding websites`; },
+    linkMsg(){ const n=this.linkFor?.full_name||''; return `Hello${n?' '+n:''},\n\nThank you for choosing Shime Wedding Planner. Please use your private link below to fill in your wedding details (names, date, venue, story, schedule and photos). No account or password is needed, and you can save and return any time within ${this.linkDays} days.\n\n${this.linkUrl}\n\nPlease keep this link private.\n\nShime Wedding Planner · Ethiopian wedding websites`; },
     copyLink(){ navigator.clipboard.writeText(this.linkUrl).then(()=>this.showToast('Link copied')) },
     pal: ['oklch(45% .09 165)','oklch(76% .12 85)','oklch(62% .13 25)','oklch(70% .02 80)'],
     donut(){ const c=this.stats.statusCounts||[], t=c.reduce((a,x)=>a+x.c,0); if(!t) return 'oklch(92% .01 80)'; let acc=0; return 'conic-gradient('+c.map((x,i)=>{ const a=acc; acc+=x.c/t*360; return this.pal[i%this.pal.length]+' '+a+'deg '+acc+'deg'; }).join(',')+')'; },
@@ -364,7 +364,7 @@ function adminApp(){
     <div class="mt-4 grid grid-cols-3 gap-2 text-sm" x-show="linkUrl">
       <a :href="'https://wa.me/?text='+encodeURIComponent(linkMsg())" target="_blank" rel="noopener" class="border border-line rounded-full py-2 text-center"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>
       <a :href="'https://t.me/share/url?url='+encodeURIComponent(linkUrl)+'&text='+encodeURIComponent(linkMsg().replace(linkUrl,''))" target="_blank" rel="noopener" class="border border-line rounded-full py-2 text-center"><i class="fa-brands fa-telegram mr-1"></i>Telegram</a>
-      <a :href="'mailto:'+(linkFor?.email||'')+'?subject='+encodeURIComponent('Your Shimehub wedding details form')+'&body='+encodeURIComponent(linkMsg())" class="border border-line rounded-full py-2 text-center"><i class="fa-solid fa-envelope mr-1"></i>Email</a></div>
+      <a :href="'mailto:'+(linkFor?.email||'')+'?subject='+encodeURIComponent('Your Shime Wedding Planner details form')+'&body='+encodeURIComponent(linkMsg())" class="border border-line rounded-full py-2 text-center"><i class="fa-solid fa-envelope mr-1"></i>Email</a></div>
   </div></div>
 </body>
 </html>

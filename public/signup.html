@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign Up | Shimehub</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="/theme.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script>tailwind.config={theme:{extend:{colors:{paper:'#FBF7F0',ink:'#2B271F',line:'#E4DCC9',taupe:{DEFAULT:'#A88B5C',dark:'#7C6640'},sage:{DEFAULT:'#6B7458',deep:'#4B5240'}},fontFamily:{display:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
+<script>tailwind.config={theme:{extend:{colors:SHIME_COLORS,fontFamily:{display:['"Playfair Display"','serif'],sans:['"Jost"','sans-serif']}}}}</script>
 <style>body{font-family:'Jost',sans-serif;background:#FBF7F0;color:#2B271F;} .font-display{font-family:'Playfair Display',serif;}</style>
 <link rel="stylesheet" href="/glass.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fbf7f0">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body class="min-h-screen flex items-center justify-center px-6 py-12">
+<button type="button" class="theme-toggle theme-toggle--fixed" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon ic-moon" aria-hidden="true"></i><i class="fa-solid fa-sun ic-sun" aria-hidden="true"></i></button>
 <div class="w-full max-w-md">
   <a href="/" class="flex items-center justify-center gap-2 mb-8">
     <img src="assets/favicon.svg" class="w-7 h-7" alt="">
@@ -44,6 +48,13 @@
       <button type="submit" class="w-full bg-ink text-paper font-medium py-3 rounded-full hover:bg-sage-deep transition">Create account</button>
     </form>
     <p class="text-sm text-center text-ink/60 mt-6">Already have an account? <a href="/login.html" class="text-taupe-dark font-medium hover:underline">Log in</a></p>
+  </div>
+  <div class="addis-wrap mt-8">
+    <a class="addis-btn" href="tel:+251940182503" data-addis-contact aria-label="Developed by Addis Software">
+      <span class="addis-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 14h8"/></svg></span>
+      <span class="addis-text"><small>Developed by</small><strong>Addis Software</strong></span>
+      <span class="addis-action"><i class="fa-solid fa-phone icon-call" aria-hidden="true"></i><i class="fa-brands fa-whatsapp icon-wa" aria-hidden="true"></i></span>
+    </a>
   </div>
 </div>
 
