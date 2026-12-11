@@ -313,6 +313,7 @@
   </div>
 </footer>
 
+<script src="/translate-client.js"></script>
 <script>
 function dashboardApp(){
   return {
@@ -358,6 +359,7 @@ function dashboardApp(){
       for (const f of ['story_items','schedule_items','registry_items','dress_colors','gallery_images','accommodations_items']) {
         if (!Array.isArray(this.content[f])) this.content[f] = [];
       }
+      if (window.ShimeTranslate) ShimeTranslate.fill(this.content, 'both');
     },
     async saveContent(){
       this.translating = true;
@@ -384,6 +386,7 @@ function dashboardApp(){
         this.fixLayout();
       }
       this.saved = true; setTimeout(()=> this.saved=false, 2500);
+      if (window.ShimeTranslate && !this._retry) { this.translating = true; const ch = await ShimeTranslate.fill(this.content, 'both'); this.translating = false; if (ch) { this._retry = true; await this.saveContent(); this._retry = false; } }
       const f=document.getElementById('pv'); if(f) f.src=f.src;
     },
 

@@ -19,11 +19,25 @@ async function viaCloudApi(texts, source, target) {
 }
 
 async function viaFreeEndpoint(text, source, target) {
-  const { data } = await axios.get('https://translate.googleapis.com/translate_a/single', {
-    params: { client: 'gtx', sl: source, tl: target, dt: 't', q: text },
-    timeout: 15000,
-  });
-  return (data[0] || []).map((seg) => seg[0]).join('');
+  let lastErr;
+  for (const host of ['translate.googleapis.com', 'translate.google.com', 'clients5.google.com']) {
+    try {
+      const { data } = await axios.get(`https://${host}/translate_a/single`, {
+        params: { client: 'gtx', sl: source, tl: target, dt: 't', q: text },
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Shimehub)' },
+        timeout: 8000,
+      });
+      const out = (data[0] || []).map((seg) => seg[0]).join('');
+      if (out) return out;
+    } catch (e) { lastErr = e; }
+  }
+  // last resort: MyMemory
+  try {
+    const { data } = await axios.get('https://api.mymemory.translated.net/get', { params: { q: text.slice(0, 450), langpair: `${source}|${target}` }, timeout: 8000 });
+    const out = data?.responseData?.translatedText;
+    if (out && !/MYMEMORY WARNING/i.test(out)) return out;
+  } catch (e) { lastErr = e; }
+  throw lastErr || new Error('no translation');
 }
 
 // texts: string[] -> string[] (same order). On any failure a text comes back as '' so callers can retry later.

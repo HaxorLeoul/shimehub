@@ -346,6 +346,7 @@ tailwind.config = { theme: { extend: {
 </div>
 </template>
 
+<script src="/translate-client.js"></script>
 <script>
 function weddingSite(){
   return {
@@ -403,7 +404,7 @@ function weddingSite(){
     },
 
     async init(){
-      this.$watch('lang', v => localStorage.setItem('shimehub_lang', v));
+      this.$watch('lang', v => { localStorage.setItem('shimehub_lang', v); window.ShimeTranslate && ShimeTranslate.fill(this.content, v); });
       this.$watch('menuOpen', v => document.body.style.overflow = v ? 'hidden' : '');
       const onScroll = () => { this.scrolled = window.scrollY > 40; }; onScroll(); window.addEventListener('scroll', onScroll, { passive:true });
       if (!this.slug) { this.loadError = 'No wedding site was specified.'; return; }
@@ -415,6 +416,7 @@ function weddingSite(){
         document.getElementById('pageTitle').textContent = `${this.content.couple_names} | Wedding`;
         this.startCountdown();
         this.loadGuestbook();
+        if (window.ShimeTranslate) ShimeTranslate.fill(this.content, this.lang).then(() => { document.getElementById('pageTitle').textContent = `${this.tx(this.content,'couple_names')} | Wedding`; });
       } catch(e){ this.loadError = 'Could not load this site right now.'; }
     },
 
