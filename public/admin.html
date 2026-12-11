@@ -17,7 +17,20 @@
   .tab-active{background:#2B271F;color:#FBF7F0;border-color:#2B271F;}
   .card{background:#fff;border:1px solid #E4DCC9;}
   input:focus,textarea:focus,select:focus{outline:none;border-color:#A88B5C;}
+
+  /* ==== Glass layer · OKLCH palette ==== */
+  :root{--ink:oklch(24% .015 70);--paper:oklch(97.5% .012 85);--brand:oklch(42% .09 165);--gold:oklch(74% .12 85);--r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
+  body{background:radial-gradient(1000px 600px at 90% -10%,oklch(93% .05 85),transparent 60%),radial-gradient(800px 600px at -10% 30%,oklch(94% .035 165),transparent 60%),var(--paper)!important;background-attachment:fixed!important;color:var(--ink)!important;font-family:-apple-system,BlinkMacSystemFont,'Jost','SF Pro Text',system-ui,sans-serif!important}
+  .card{background:color-mix(in oklch,white 66%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid color-mix(in oklch,white 75%,transparent)!important;border-radius:var(--r);box-shadow:0 1px 1px oklch(20% .02 70/.04),0 10px 30px oklch(20% .02 70/.07),inset 0 1px 0 oklch(100% 0 0/.8)}
+  input,textarea,select{min-height:44px;border-radius:12px!important;background:color-mix(in oklch,white 82%,transparent)!important;font-size:16px;transition:border-color .2s,box-shadow .2s}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 4px oklch(42% .09 165/.16)}
+  .am-field{font-family:'Noto Sans Ethiopic','Jost',sans-serif;border-style:dashed!important}
+  button{transition:transform .15s var(--ease),filter .2s}button:active{transform:scale(.97)}
+  .tab-active{background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 6px 18px oklch(20% .02 70/.2)}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body class="text-ink" x-cloak>
 
@@ -60,6 +73,19 @@
     <!-- Overview -->
     <section x-show="tab==='overview'" class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
       <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Couples</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalUsers ?? '—'"></p></div>
+    <div x-show="tab==='overview'" class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card rounded-2xl p-6 lg:col-span-2"><div class="flex justify-between items-baseline"><h3 class="font-display text-lg font-semibold">Revenue · last 6 months</h3><span class="text-xs text-ink/50">ETB</span></div>
+        <div class="mt-6 flex items-end gap-3 h-44"><template x-for="m in stats.months||[]" :key="m.m"><div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><span class="text-[11px] text-ink/60" x-text="Number(m.s).toLocaleString()"></span><div class="w-full rounded-t-xl" style="background:linear-gradient(180deg,oklch(74% .12 85),oklch(42% .09 165));min-height:4px;transition:height .6s" :style="'height:'+(m.s/maxMonth*100)+'%'"></div><span class="text-[11px] text-ink/50" x-text="new Date(m.m+'-01').toLocaleString('en',{month:'short'})"></span></div></template></div></div>
+      <div class="card rounded-2xl p-6"><h3 class="font-display text-lg font-semibold">At a glance</h3><dl class="mt-4 space-y-3 text-sm">
+        <div class="flex justify-between"><dt class="text-ink/60">New couples (30 days)</dt><dd class="font-semibold" x-text="stats.newUsers??'—'"></dd></div>
+        <div class="flex justify-between"><dt class="text-ink/60">Guests attending</dt><dd class="font-semibold" x-text="stats.attending??'—'"></dd></div>
+        <div class="flex justify-between"><dt class="text-ink/60">Guests declined</dt><dd class="font-semibold" x-text="stats.declined??'—'"></dd></div>
+        <div class="flex justify-between"><dt class="text-ink/60">Guest book messages</dt><dd class="font-semibold" x-text="stats.guestbook??'—'"></dd></div>
+        <div class="flex justify-between"><dt class="text-ink/60">Pending payments</dt><dd class="font-semibold" x-text="stats.pendingPayments??'—'"></dd></div></dl></div>
+      <div class="card rounded-2xl p-6 lg:col-span-3"><h3 class="font-display text-lg font-semibold">Subscriptions expiring in 14 days</h3>
+        <p class="text-sm text-ink/50 mt-2" x-show="!(stats.expiring||[]).length">None. Every active couple is covered for at least two weeks.</p>
+        <ul class="mt-3 divide-y divide-black/5"><template x-for="u in stats.expiring||[]" :key="u.id"><li class="py-3 flex justify-between gap-4 text-sm"><span><b x-text="u.full_name||u.email"></b> <span class="text-ink/50" x-text="'/w/'+u.site_slug"></span></span><span class="flex gap-3 items-center"><span class="text-ink/60" x-text="daysLeft(u.plan_expires_at)+' days left'"></span><a class="underline" :href="'mailto:'+u.email+'?subject=Your Shimehub wedding site renewal'">Email</a></span></li></template></ul></div>
+    </div>
       <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Active Subscriptions</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.activeSubs ?? '—'"></p></div>
       <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Revenue (ETB)</p><p class="font-display text-3xl font-semibold mt-1" x-text="(stats.revenue ?? 0).toLocaleString()"></p></div>
       <div class="card rounded-2xl p-6"><p class="text-xs text-ink/50 uppercase tracking-wide">Total RSVPs</p><p class="font-display text-3xl font-semibold mt-1" x-text="stats.totalRsvps ?? '—'"></p></div>
@@ -74,14 +100,14 @@
     <section x-show="tab==='clients'">
       <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
         <h2 class="font-display text-xl font-semibold">Clients</h2>
-        <button @click="openAddClient()" class="bg-ink text-paper font-medium px-5 py-2.5 rounded-full hover:bg-sage-deep text-sm"><i class="fa-solid fa-plus mr-1"></i> Add client</button>
+        <div class="flex gap-2 flex-wrap items-center"><input x-model="q" type="search" placeholder="Search name, email or site" class="border border-line px-4 py-2 text-sm w-64"><select x-model="fstat" class="border border-line px-3 py-2 text-sm"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select><button @click="csv(filteredUsers,'shimehub-clients')" class="border border-line px-4 py-2 rounded-full text-sm"><i class="fa-solid fa-download mr-1"></i> CSV</button></div><button @click="openAddClient()" class="bg-ink text-paper font-medium px-5 py-2.5 rounded-full hover:bg-sage-deep text-sm"><i class="fa-solid fa-plus mr-1"></i> Add client</button>
       </div>
 
       <div class="card rounded-2xl overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-paper text-left"><tr><th class="p-3">Email</th><th class="p-3">Name</th><th class="p-3">Site</th><th class="p-3">Status</th><th class="p-3">Expires</th><th class="p-3">Joined</th><th class="p-3">Actions</th></tr></thead>
           <tbody>
-            <template x-for="u in users" :key="u.id">
+            <template x-for="u in filteredUsers" :key="u.id">
               <tr class="border-t border-line align-top">
                 <td class="p-3" x-text="u.email"></td>
                 <td class="p-3" x-text="u.full_name || '—'"></td>
@@ -108,7 +134,7 @@
     </section>
 
     <!-- Payments -->
-    <section x-show="tab==='payments'" class="card rounded-2xl overflow-x-auto">
+    <section x-show="tab==='payments'" class="card rounded-2xl overflow-x-auto"><div class="flex justify-end mb-3"><button @click="csv(payments,'shimehub-payments')" class="border border-line px-4 py-2 rounded-full text-sm"><i class="fa-solid fa-download mr-1"></i> Export CSV</button></div>
       <table class="w-full text-sm">
         <thead class="bg-paper text-left"><tr><th class="p-3">Email</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Ref</th><th class="p-3">Date</th></tr></thead>
         <tbody>
@@ -204,7 +230,11 @@
 function adminApp(){
   return {
     authed: false, tab: 'overview', loginForm: {email:'',password:''}, loginError: '',
-    stats: {}, users: [], payments: [], settings: {}, newKey: '', keySaved: false,
+    stats: {}, users: [], q: '', fstat: '',
+    get filteredUsers(){ const q=this.q.toLowerCase(); return this.users.filter(u=>(!this.fstat||u.plan_status===this.fstat)&&(!q||[u.email,u.full_name,u.site_slug].join(' ').toLowerCase().includes(q))) },
+    get maxMonth(){ return Math.max(1,...(this.stats.months||[]).map(m=>m.s)) },
+    csv(rows,name){ if(!rows.length) return this.showToast('Nothing to export'); const k=Object.keys(rows[0]); const body=[k.join(','),...rows.map(r=>k.map(x=>'"'+String(r[x]??'').replace(/"/g,'""')+'"').join(','))].join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'})); a.download=name+'.csv'; a.click(); },
+    daysLeft(d){ return Math.max(0,Math.ceil((new Date(d)-new Date())/864e5)) }, payments: [], settings: {}, newKey: '', keySaved: false,
     plan: null, toast: '',
     clientModal: { open:false, editingId:null, error:'', form: { email:'', password:'', fullName:'', coupleNames:'', plan:'full', activate:false } },
     tempPasswordModal: { open:false, value:'' },

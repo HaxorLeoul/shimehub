@@ -32,7 +32,16 @@ router.get('/stats', requireAdmin, (req, res) => {
   const activeSubs = db.prepare("SELECT COUNT(*) c FROM users WHERE plan_status = 'active' AND role = 'owner'").get().c;
   const revenue = db.prepare("SELECT COALESCE(SUM(amount),0) s FROM payments WHERE status = 'success'").get().s;
   const totalRsvps = db.prepare('SELECT COUNT(*) c FROM rsvps').get().c;
-  res.json({ totalUsers, activeSubs, revenue, totalRsvps });
+  const q = (sql) => db.prepare(sql).get().c;
+  const monthly = db.prepare("SELECT strftime('%Y-%m', created_at) m, COALESCE(SUM(amount),0) s FROM payments WHERE status = 'success' AND created_at >= date('now','start of month','-5 months') GROUP BY m ORDER BY m").all();
+  const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); const k = d.toISOString().slice(0, 7); return { m: k, s: (monthly.find((x) => x.m === k) || {}).s || 0 }; });
+  res.json({ totalUsers, activeSubs, revenue, totalRsvps, months,
+    newUsers30: q("SELECT COUNT(*) c FROM users WHERE role='owner' AND created_at >= datetime('now','-30 days')"),
+    attending: q("SELECT COUNT(*) c FROM rsvps WHERE attending='yes'"),
+    declined: q("SELECT COUNT(*) c FROM rsvps WHERE attending='no'"),
+    guestbook: q('SELECT COUNT(*) c FROM guestbook'),
+    pendingPayments: q("SELECT COUNT(*) c FROM payments WHERE status NOT IN ('success','failed')"),
+    expiring: db.prepare("SELECT id, email, full_name, site_slug, plan_expires_at FROM users WHERE role='owner' AND plan_status='active' AND plan_expires_at IS NOT NULL AND plan_expires_at <= datetime('now','+14 days') ORDER BY plan_expires_at").all() });
 });
 
 router.get('/users', requireAdmin, (req, res) => {

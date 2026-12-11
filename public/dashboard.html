@@ -18,7 +18,20 @@
   .card{background:#fff;border:1px solid #E4DCC9;}
   input,textarea,select{background:#fff;}
   input:focus,textarea:focus,select:focus{outline:none;border-color:#A88B5C;}
+
+  /* ==== Glass layer · OKLCH palette ==== */
+  :root{--ink:oklch(24% .015 70);--paper:oklch(97.5% .012 85);--brand:oklch(42% .09 165);--gold:oklch(74% .12 85);--r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
+  body{background:radial-gradient(1000px 600px at 90% -10%,oklch(93% .05 85),transparent 60%),radial-gradient(800px 600px at -10% 30%,oklch(94% .035 165),transparent 60%),var(--paper)!important;background-attachment:fixed!important;color:var(--ink)!important;font-family:-apple-system,BlinkMacSystemFont,'Jost','SF Pro Text',system-ui,sans-serif!important}
+  .card{background:color-mix(in oklch,white 66%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid color-mix(in oklch,white 75%,transparent)!important;border-radius:var(--r);box-shadow:0 1px 1px oklch(20% .02 70/.04),0 10px 30px oklch(20% .02 70/.07),inset 0 1px 0 oklch(100% 0 0/.8)}
+  input,textarea,select{min-height:44px;border-radius:12px!important;background:color-mix(in oklch,white 82%,transparent)!important;font-size:16px;transition:border-color .2s,box-shadow .2s}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 4px oklch(42% .09 165/.16)}
+  .am-field{font-family:'Noto Sans Ethiopic','Jost',sans-serif;border-style:dashed!important}
+  button{transition:transform .15s var(--ease),filter .2s}button:active{transform:scale(.97)}
+  .tab-active{background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 6px 18px oklch(20% .02 70/.2)}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body class="text-ink" x-cloak>
 
@@ -83,18 +96,18 @@
     <h2 class="font-display text-xl font-semibold mb-4">Basics</h2>
     <div class="space-y-4">
       <div><label class="text-sm font-medium">Couple's names</label>
-        <input x-model="content.couple_names" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
+        <input x-model="content.couple_names" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.couple_names_am" class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div><label class="text-sm font-medium">Family line (shown above your names)</label>
-        <input x-model="content.family_line" placeholder="Together with their families" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
+        <input x-model="content.family_line" placeholder="Together with their families" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.family_line_am"  class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div><label class="text-sm font-medium">Wedding date</label>
         <input type="date" x-model="content.wedding_date" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div><label class="text-sm font-medium">Venue</label>
-        <input x-model="content.venue" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
+        <input x-model="content.venue" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.venue_am" class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div><label class="text-sm font-medium">Venue map — search text (e.g. "Bole Medhanealem Church, Addis Ababa")</label>
         <input x-model="content.map_query" placeholder="Venue name and city" class="mt-1 w-full border rounded-xl px-3 py-2 border-line">
         <p class="text-xs text-ink/40 mt-1">This powers the Google Map on your "Where to Stay" page. No API key needed — just type the place name and city.</p></div>
       <div><label class="text-sm font-medium">Welcome message</label>
-        <textarea x-model="content.welcome_message" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></textarea></div>
+        <textarea x-model="content.welcome_message" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="content.welcome_message_am" rows="3" class="am-field md:col-span-full mt-1 w-full border rounded-xl px-3 py-2 border-line"></textarea></div>
       <div><label class="text-sm font-medium">RSVP deadline (e.g. "October 1st")</label>
         <input x-model="content.rsvp_deadline" class="mt-1 w-full border rounded-xl px-3 py-2 border-line"></div>
       <div class="flex gap-4">
@@ -113,8 +126,8 @@
       <template x-for="(s,i) in content.story_items" :key="i">
         <div class="border border-line rounded-xl p-4 grid md:grid-cols-4 gap-3">
           <input x-model="s.year" placeholder="Year" class="border rounded-lg px-3 py-2 border-line">
-          <input x-model="s.title" placeholder="Title" class="md:col-span-1 border rounded-lg px-3 py-2 border-line">
-          <textarea x-model="s.text" placeholder="Story text" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea>
+          <input x-model="s.title" placeholder="Title" class="md:col-span-1 border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="s.title_am"  class="am-field md:col-span-full md:col-span-1 border rounded-lg px-3 py-2 border-line">
+          <textarea x-model="s.text" placeholder="Story text" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="s.text_am"  rows="2" class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea>
           <button @click="content.story_items.splice(i,1)" class="text-blush text-xs font-semibold text-left">Remove</button>
         </div>
       </template>
@@ -130,11 +143,11 @@
     <div class="space-y-4">
       <template x-for="(ev,i) in content.schedule_items" :key="i">
         <div class="border border-line rounded-xl p-4 grid md:grid-cols-6 gap-3">
-          <input x-model="ev.day" placeholder="Day (e.g. Sat)" class="border rounded-lg px-3 py-2 border-line">
+          <input x-model="ev.day" placeholder="Day (e.g. Sat)" class="border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="ev.day_am"  class="am-field md:col-span-full border rounded-lg px-3 py-2 border-line">
           <input x-model="ev.time" placeholder="Time" class="border rounded-lg px-3 py-2 border-line">
-          <input x-model="ev.title" placeholder="Event title" class="md:col-span-2 border rounded-lg px-3 py-2 border-line">
-          <input x-model="ev.location" placeholder="Location" class="md:col-span-2 border rounded-lg px-3 py-2 border-line">
-          <textarea x-model="ev.description" placeholder="Description" rows="2" class="md:col-span-6 border rounded-lg px-3 py-2 border-line"></textarea>
+          <input x-model="ev.title" placeholder="Event title" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="ev.title_am"  class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line">
+          <input x-model="ev.location" placeholder="Location" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="ev.location_am"  class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line">
+          <textarea x-model="ev.description" placeholder="Description" rows="2" class="md:col-span-6 border rounded-lg px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="ev.description_am"  rows="2" class="am-field md:col-span-full md:col-span-6 border rounded-lg px-3 py-2 border-line"></textarea>
           <button @click="content.schedule_items.splice(i,1)" class="text-blush text-xs font-semibold text-left">Remove</button>
         </div>
       </template>
@@ -156,7 +169,7 @@
           <input x-model="h.address" placeholder="Address" class="border rounded-lg px-3 py-2 border-line">
           <input x-model="h.mapQuery" placeholder="Map search text (e.g. Hilton Addis Ababa)" class="border rounded-lg px-3 py-2 border-line">
           <input x-model="h.link" placeholder="Booking link (optional)" class="md:col-span-2 border rounded-lg px-3 py-2 border-line">
-          <textarea x-model="h.description" placeholder="Description / discount note" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea>
+          <textarea x-model="h.description" placeholder="Description / discount note" rows="2" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="h.description_am"  rows="2" class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line"></textarea>
           <button @click="content.accommodations_items.splice(i,1)" class="text-blush text-xs font-semibold text-left md:col-span-2">Remove</button>
         </div>
       </template>
@@ -173,7 +186,7 @@
       <template x-for="(c,i) in content.dress_colors" :key="i">
         <div class="flex gap-3 items-center">
           <input type="color" x-model="c.hex" class="w-12 h-10 border rounded">
-          <input x-model="c.name" placeholder="Color name" class="flex-1 border rounded-lg px-3 py-2 border-line">
+          <input x-model="c.name" placeholder="Color name" class="flex-1 border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="c.name_am"  class="am-field md:col-span-full flex-1 border rounded-lg px-3 py-2 border-line">
           <button @click="content.dress_colors.splice(i,1)" class="text-blush text-xs font-semibold">Remove</button>
         </div>
       </template>
@@ -184,10 +197,10 @@
     <div class="space-y-4">
       <template x-for="(r,i) in content.registry_items" :key="i">
         <div class="border border-line rounded-xl p-4 grid md:grid-cols-4 gap-3">
-          <input x-model="r.title" placeholder="Title (e.g. Honeymoon Fund)" class="md:col-span-2 border rounded-lg px-3 py-2 border-line">
+          <input x-model="r.title" placeholder="Title (e.g. Honeymoon Fund)" class="md:col-span-2 border rounded-lg px-3 py-2 border-line"><input lang="am" placeholder="በአማርኛ (Amharic)" x-model="r.title_am"  class="am-field md:col-span-full md:col-span-2 border rounded-lg px-3 py-2 border-line">
           <input x-model="r.bank" placeholder="Bank" class="border rounded-lg px-3 py-2 border-line">
           <input x-model="r.account" placeholder="Account number" class="border rounded-lg px-3 py-2 border-line">
-          <textarea x-model="r.description" placeholder="Description" rows="2" class="md:col-span-4 border rounded-lg px-3 py-2 border-line"></textarea>
+          <textarea x-model="r.description" placeholder="Description" rows="2" class="md:col-span-4 border rounded-lg px-3 py-2 border-line"></textarea><textarea lang="am" placeholder="በአማርኛ (Amharic)" x-model="r.description_am"  rows="2" class="am-field md:col-span-full md:col-span-4 border rounded-lg px-3 py-2 border-line"></textarea>
           <button @click="content.registry_items.splice(i,1)" class="text-blush text-xs font-semibold text-left">Remove</button>
         </div>
       </template>
@@ -293,7 +306,7 @@ function dashboardApp(){
           weddingDate: this.content.wedding_date, venue: this.content.venue,
           welcomeMessage: this.content.welcome_message, rsvpDeadline: this.content.rsvp_deadline,
           primaryColor: this.content.primary_color, accentColor: this.content.accent_color,
-          storyItems: this.content.story_items, scheduleItems: this.content.schedule_items,
+          translations: Object.fromEntries(Object.entries(this.content).filter(([k])=>/^(couple_names|family_line|venue|welcome_message)_am$/.test(k))), storyItems: this.content.story_items, scheduleItems: this.content.schedule_items,
           registryItems: this.content.registry_items, dressColors: this.content.dress_colors,
           galleryImages: this.content.gallery_images,
           accommodationsItems: this.content.accommodations_items, mapQuery: this.content.map_query,

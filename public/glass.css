@@ -1,0 +1,16 @@
+/* ==== Glass layer · OKLCH palette ==== */
+  :root{--ink:oklch(24% .015 70);--paper:oklch(97.5% .012 85);--brand:oklch(42% .09 165);--gold:oklch(74% .12 85);--r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
+  body{background:radial-gradient(1000px 600px at 90% -10%,oklch(93% .05 85),transparent 60%),radial-gradient(800px 600px at -10% 30%,oklch(94% .035 165),transparent 60%),var(--paper)!important;background-attachment:fixed!important;color:var(--ink)!important;font-family:-apple-system,BlinkMacSystemFont,'Jost','SF Pro Text',system-ui,sans-serif!important}
+  .card{background:color-mix(in oklch,white 66%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid color-mix(in oklch,white 75%,transparent)!important;border-radius:var(--r);box-shadow:0 1px 1px oklch(20% .02 70/.04),0 10px 30px oklch(20% .02 70/.07),inset 0 1px 0 oklch(100% 0 0/.8)}
+  input,textarea,select{min-height:44px;border-radius:12px!important;background:color-mix(in oklch,white 82%,transparent)!important;font-size:16px;transition:border-color .2s,box-shadow .2s}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 4px oklch(42% .09 165/.16)}
+  .am-field{font-family:'Noto Sans Ethiopic','Jost',sans-serif;border-style:dashed!important}
+  button{transition:transform .15s var(--ease),filter .2s}button:active{transform:scale(.97)}
+  .tab-active{background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 6px 18px oklch(20% .02 70/.2)}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .glass,form{background:color-mix(in oklch,white 62%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid color-mix(in oklch,white 75%,transparent);border-radius:22px;box-shadow:0 10px 30px oklch(20% .02 70/.08)}
+  form{padding:clamp(20px,4vw,32px)}
+  nav,header{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+  a,button{-webkit-tap-highlight-color:transparent}

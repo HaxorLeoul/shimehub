@@ -12,6 +12,8 @@ function parseContent(row) {
   for (const f of JSON_FIELDS) {
     try { out[f] = JSON.parse(row[f] || '[]'); } catch (e) { out[f] = []; }
   }
+  try { Object.assign(out, JSON.parse(row.translations || '{}')); } catch (e) {}
+  delete out.translations;
   return out;
 }
 
@@ -75,7 +77,7 @@ router.put('/content', requireAuth, (req, res) => {
   const {
     coupleNames, familyLine, weddingDate, venue, welcomeMessage, rsvpDeadline,
     primaryColor, accentColor, storyItems, scheduleItems, registryItems, dressColors, galleryImages,
-    accommodationsItems, mapQuery,
+    accommodationsItems, mapQuery, translations,
   } = req.body || {};
 
   db.prepare(
@@ -95,6 +97,7 @@ router.put('/content', requireAuth, (req, res) => {
        gallery_images = COALESCE(?, gallery_images),
        accommodations_items = COALESCE(?, accommodations_items),
        map_query = COALESCE(?, map_query),
+       translations = COALESCE(?, translations),
        updated_at = datetime('now')
      WHERE user_id = ?`
   ).run(
@@ -106,6 +109,7 @@ router.put('/content', requireAuth, (req, res) => {
     galleryImages !== undefined ? JSON.stringify(galleryImages) : null,
     accommodationsItems !== undefined ? JSON.stringify(accommodationsItems) : null,
     mapQuery !== undefined ? mapQuery : null,
+    translations && typeof translations === 'object' ? JSON.stringify(Object.fromEntries(Object.entries(translations).filter(([k]) => /_am$/.test(k)).map(([k, v]) => [k, String(v ?? '').slice(0, 2000)]))) : null,
     req.session.userId
   );
   res.json({ ok: true });

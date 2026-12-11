@@ -39,6 +39,27 @@ tailwind.config = { theme: { extend: {
   .navlink{position:relative;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;}
   .navlink::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .25s;}
   .navlink:hover::after{transform:scaleX(1);}
+
+  /* ==== Glass layer · OKLCH palette (perceptually even tints of the couple's colors) ==== */
+  :root{--ink:oklch(23% .012 70);--mute:oklch(48% .012 70);--paper:oklch(98.6% .006 85);
+    --tint-p:color-mix(in oklch,var(--primary) 9%,var(--paper));--tint-a:color-mix(in oklch,var(--accent) 14%,var(--paper));
+    --glass:color-mix(in oklch,white 64%,transparent);--glass-brd:color-mix(in oklch,white 70%,transparent);
+    --shadow:0 1px 1px oklch(20% .02 70/.04),0 8px 24px oklch(20% .02 70/.08),0 24px 60px oklch(20% .02 70/.06);--r:22px;--ease:cubic-bezier(.2,.8,.2,1)}
+  body{background:radial-gradient(1200px 700px at 85% -10%,var(--tint-a),transparent 60%),radial-gradient(900px 600px at -10% 40%,var(--tint-p),transparent 60%),var(--paper);background-attachment:fixed;color:var(--ink);font-feature-settings:"kern","liga"}
+  .text-mute{color:var(--mute)!important}
+  header.bg-white{background:color-mix(in oklch,white 70%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-color:var(--glass-brd)!important;box-shadow:0 1px 0 oklch(20% .02 70/.06)}
+  .card{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--glass-brd);border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 color-mix(in oklch,white 85%,transparent);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+  .card:hover{transform:translateY(-3px)}
+  .field{min-height:48px;border-radius:14px;border:1px solid oklch(88% .01 80);background:color-mix(in oklch,white 80%,transparent);font-size:16px;transition:border-color .2s,box-shadow .2s}
+  .field:focus{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in oklch,var(--primary) 18%,transparent)}
+  .btn{min-height:48px;letter-spacing:.08em;transition:transform .2s var(--ease),box-shadow .3s var(--ease),filter .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(180deg,color-mix(in oklch,var(--primary) 88%,white),var(--primary));box-shadow:0 6px 20px color-mix(in oklch,var(--primary) 30%,transparent),inset 0 1px 0 color-mix(in oklch,white 30%,transparent)}
+  .btn-ghost{background:color-mix(in oklch,white 14%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:color-mix(in oklch,white 55%,transparent)}
+  .tile{border-radius:var(--r);overflow:hidden}
+  .title{letter-spacing:-.01em}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:8px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body x-cloak>
@@ -59,7 +80,7 @@ tailwind.config = { theme: { extend: {
   <!-- Header -->
   <header class="fixed top-0 inset-x-0 z-40 transition-all duration-300" :class="scrolled || menuOpen ? 'bg-white text-ink border-b border-line' : 'text-white'">
     <div class="max-w-7xl mx-auto px-5 md:px-8 h-[68px] flex items-center justify-between">
-      <a href="#top" class="serif text-2xl tracking-wide" x-text="content.couple_names"></a>
+      <a href="#top" class="serif text-2xl tracking-wide" x-text="tx(content,'couple_names')"></a>
       <div class="flex items-center gap-6">
         <nav class="hidden lg:flex items-center gap-8">
           <template x-for="l in navLinks" :key="l.key"><a :href="l.href" class="navlink" x-text="t(l.key)"></a></template>
@@ -85,10 +106,10 @@ tailwind.config = { theme: { extend: {
     <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" alt="">
     <div class="absolute inset-0" style="background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,.25) 45%,rgba(0,0,0,.6))"></div>
     <div class="relative z-10 fade-up max-w-3xl pt-16">
-      <p class="eyebrow !text-white/85 mb-6" x-text="content.family_line"></p>
-      <h1 class="text-6xl md:text-8xl font-light leading-[1.02]" x-text="content.couple_names"></h1>
+      <p class="eyebrow !text-white/85 mb-6" x-text="tx(content,'family_line')"></p>
+      <h1 class="text-6xl md:text-8xl font-light leading-[1.02]" x-text="tx(content,'couple_names')"></h1>
       <p class="mt-7 text-lg md:text-xl tracking-wide" x-text="formattedDate"></p>
-      <p class="mt-1 text-white/80 text-sm tracking-[.2em] uppercase" x-text="content.venue"></p>
+      <p class="mt-1 text-white/80 text-sm tracking-[.2em] uppercase" x-text="tx(content,'venue')"></p>
 
       <div class="mt-10 flex justify-center gap-6 md:gap-10" x-show="countdown">
         <template x-for="unit in ['days','hours','minutes','seconds']" :key="unit">
@@ -109,7 +130,7 @@ tailwind.config = { theme: { extend: {
   <!-- Welcome -->
   <section id="welcome" class="max-w-3xl mx-auto px-6 py-24 text-center">
     <p class="eyebrow mb-5" x-text="t('welcome')"></p>
-    <p class="serif text-3xl md:text-4xl italic font-light leading-snug" x-text="content.welcome_message"></p>
+    <p class="serif text-3xl md:text-4xl italic font-light leading-snug" x-text="tx(content,'welcome_message')"></p>
     <p class="mt-8 text-mute" x-text="t('requestPleasure')"></p>
     <div class="tick"></div>
   </section>
@@ -138,8 +159,8 @@ tailwind.config = { theme: { extend: {
             <div class="flex gap-6 sm:gap-10 items-start">
               <span class="serif text-3xl w-16 flex-shrink-0 text-right" style="color:var(--accent)" x-text="s.year"></span>
               <div class="sm:pl-8">
-                <h3 class="serif text-3xl" x-text="s.title"></h3>
-                <p class="text-mute mt-2 leading-relaxed" x-text="s.text"></p>
+                <h3 class="serif text-3xl" x-text="tx(s,'title')"></h3>
+                <p class="text-mute mt-2 leading-relaxed" x-text="tx(s,'text')"></p>
               </div>
             </div>
           </template>
@@ -156,13 +177,13 @@ tailwind.config = { theme: { extend: {
         <template x-for="(ev,i) in content.schedule_items" :key="i">
           <div class="grid md:grid-cols-[190px_1fr] gap-2 md:gap-10 py-8 border-b border-line">
             <div>
-              <p class="serif text-2xl" x-text="ev.day"></p>
+              <p class="serif text-2xl" x-text="tx(ev,'day')"></p>
               <p class="text-sm tracking-[.15em] uppercase" style="color:var(--accent)" x-text="ev.time"></p>
             </div>
             <div>
-              <h3 class="serif text-3xl" x-text="ev.title"></h3>
-              <p class="text-mute mt-2 leading-relaxed" x-text="ev.description"></p>
-              <p class="text-sm text-mute mt-3"><i class="fa-solid fa-location-dot mr-2" style="color:var(--accent)"></i><span x-text="ev.location"></span></p>
+              <h3 class="serif text-3xl" x-text="tx(ev,'title')"></h3>
+              <p class="text-mute mt-2 leading-relaxed" x-text="tx(ev,'description')"></p>
+              <p class="text-sm text-mute mt-3"><i class="fa-solid fa-location-dot mr-2" style="color:var(--accent)"></i><span x-text="tx(ev,'location')"></span></p>
             </div>
           </div>
         </template>
@@ -177,7 +198,7 @@ tailwind.config = { theme: { extend: {
         <p class="text-mute max-w-xl mx-auto mt-8 leading-relaxed" x-text="t('stayIntro')"></p></div>
 
       <div class="mb-14" x-show="content.map_query">
-        <h3 class="serif text-3xl text-center" x-text="content.venue"></h3>
+        <h3 class="serif text-3xl text-center" x-text="tx(content,'venue')"></h3>
         <p class="text-center text-mute text-sm mt-1 mb-5" x-text="t('venueLocation')"></p>
         <div class="card overflow-hidden">
           <iframe class="w-full h-72 md:h-[26rem]" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -193,7 +214,7 @@ tailwind.config = { theme: { extend: {
             <div class="p-7 flex-1 flex flex-col">
               <h4 class="serif text-3xl" x-text="h.name"></h4>
               <p class="text-xs text-mute mt-1"><i class="fa-solid fa-location-dot mr-1" style="color:var(--accent)"></i><span x-text="h.address"></span></p>
-              <p class="text-mute mt-4 leading-relaxed flex-1" x-text="h.description"></p>
+              <p class="text-mute mt-4 leading-relaxed flex-1" x-text="tx(h,'description')"></p>
               <p class="mt-5 text-sm font-medium" x-text="h.priceRange"></p>
               <a x-show="h.link" :href="h.link" target="_blank" rel="noopener" class="btn btn-primary mt-5 !py-3" x-text="t('bookNow')"></a>
             </div>
@@ -212,7 +233,7 @@ tailwind.config = { theme: { extend: {
         <h3 class="serif text-3xl mb-6" x-text="t('weddingColors')"></h3>
         <div class="flex justify-center gap-8 flex-wrap mb-6">
           <template x-for="(c,i) in content.dress_colors" :key="i">
-            <div><div class="w-16 h-16 rounded-full mx-auto border border-line shadow-sm" :style="'background:'+c.hex"></div><p class="text-xs text-mute mt-2" x-text="c.name"></p></div>
+            <div><div class="w-16 h-16 rounded-full mx-auto border border-line shadow-sm" :style="'background:'+c.hex"></div><p class="text-xs text-mute mt-2" x-text="tx(c,'name')"></p></div>
           </template>
         </div>
         <p class="text-mute max-w-lg mx-auto leading-relaxed" x-text="t('dressNote')"></p>
@@ -221,8 +242,8 @@ tailwind.config = { theme: { extend: {
       <div class="grid md:grid-cols-3 gap-6">
         <template x-for="(r,i) in content.registry_items" :key="i">
           <div class="card p-7">
-            <h3 class="serif text-3xl" x-text="r.title"></h3>
-            <p class="text-mute mt-2 mb-5 leading-relaxed" x-text="r.description"></p>
+            <h3 class="serif text-3xl" x-text="tx(r,'title')"></h3>
+            <p class="text-mute mt-2 mb-5 leading-relaxed" x-text="tx(r,'description')"></p>
             <div class="flex items-center justify-between bg-surface rounded-lg px-4 py-3 text-sm">
               <span x-text="r.bank + ' · ' + r.account"></span>
               <button @click="copyText(r.bank + ' ' + r.account)" class="text-xs font-semibold uppercase tracking-wider ml-3 flex-shrink-0" style="color:var(--primary)">Copy</button>
@@ -301,7 +322,7 @@ tailwind.config = { theme: { extend: {
   </main>
 
   <footer class="bg-ink text-white/60 text-center py-16 px-6">
-    <p class="serif text-4xl text-white mb-2" x-text="content.couple_names"></p>
+    <p class="serif text-4xl text-white mb-2" x-text="tx(content,'couple_names')"></p>
     <p x-text="formattedDate"></p>
     <p class="mt-6 text-xs tracking-wide">Made with love · Built with <a href="/" class="underline">Shimehub</a></p>
   </footer>
@@ -322,6 +343,7 @@ function weddingSite(){
     rsvpForm: { name:'', email:'', phone:'', attending:'', guestCount:1, message:'' }, rsvpSent:false, rsvpError:'',
     gbForm: { name:'', message:'' }, guestMessages: [],
 
+    tx(o,f){ if(!o) return ''; const a=o[f+'_am']; return this.lang==='am' && a ? a : (o[f] ?? ''); },
     dict: {
       story:{en:'Our Story',am:'ታሪካችን'}, schedule:{en:'Schedule',am:'መርሃግብር'}, gallery:{en:'Gallery',am:'ፎቶዎች'}, rsvp:{en:'RSVP',am:'ማረጋገጫ'}, registry:{en:'Registry',am:'ስጦታ'},
       stay:{en:'Where to Stay',am:'የማረፊያ ስፍራ'}, whereToStay:{en:'Where to Stay',am:'የማረፊያ ስፍራ'},

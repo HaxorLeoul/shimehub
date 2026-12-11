@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS settings (
 // columns existed, add them without touching any data already there.
 const existingCols = db.prepare("PRAGMA table_info(site_content)").all().map((c) => c.name);
 const migrations = {
+  translations: `ALTER TABLE site_content ADD COLUMN translations TEXT NOT NULL DEFAULT '{}'`,
   family_line: `ALTER TABLE site_content ADD COLUMN family_line TEXT NOT NULL DEFAULT 'Together with their families'`,
   rsvp_deadline: `ALTER TABLE site_content ADD COLUMN rsvp_deadline TEXT NOT NULL DEFAULT 'October 1st'`,
   story_items: `ALTER TABLE site_content ADD COLUMN story_items TEXT NOT NULL DEFAULT '[]'`,

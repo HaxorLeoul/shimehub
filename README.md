@@ -173,3 +173,12 @@ backs up `shimehub.db` to S3-compatible storage (Cloudflare R2, Backblaze B2, AW
   app also uploads on shutdown.
 - Set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` in Render → Environment.
 - Logged-in sessions are kept in memory, so everyone has to sign in again after a restart. Data is not affected.
+
+## v2 updates
+- Wedding page is fully bilingual: every text a couple writes (names, welcome, venue, story, schedule, hotels, registry, colours) has an Amharic field in the dashboard (dashed box). Guests switching to አማርኛ see the Amharic text, falling back to English where a field is empty. Stored in the new `translations` column (auto-migrated) and in the item JSON.
+- New glass UI layer on the wedding page, dashboard and admin: OKLCH colour tokens derived from each couple's own colours, frosted glass cards and header, 44–48px touch targets, focus rings, reduced-motion support.
+
+## v3 updates
+- Admin overview: 6-month revenue chart, new couples (30 days), guests attending/declined, guest book total, pending payments, and a list of subscriptions expiring within 14 days with one-tap renewal email.
+- Admin clients: live search (name, email, site), status filter, CSV export. Payments: CSV export.
+- Landing, login, signup and payment-return pages share the glass + OKLCH layer (public/glass.css).
