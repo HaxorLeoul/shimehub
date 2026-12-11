@@ -51,12 +51,14 @@ async function translateMany(texts, source, target) {
     } catch (e) { console.error('Cloud Translation failed, falling back:', e.response?.data?.error?.message || e.message); }
   }
   // free endpoint: a few at a time
+  let failed = 0, lastErr = '';
   for (let k = 0; k < todo.length; k += 5) {
     await Promise.all(todo.slice(k, k + 5).map(async (i) => {
       try { store(i, await viaFreeEndpoint(String(texts[i]).trim(), source, target)); }
-      catch (e) { console.error('Translate failed:', e.message); }
+      catch (e) { failed++; lastErr = e.message; }
     }));
   }
+  if (failed) console.error(`Translate: ${failed} of ${todo.length} failed (${lastErr})`);
   return out;
 }
 
@@ -84,7 +86,11 @@ async function fillTranslations(content) {
     let en = String(obj[f] ?? '').trim();
     let am = String(obj[f + '_am'] ?? '').trim();
     const auto = obj[f + '_am_auto'], src = obj[f + '_am_src'];
-    if (en && hasAmharic(en) && !hasAmharic(am)) { obj[f + '_am'] = am = en; obj[f] = en = ''; delete obj[f + '_am_auto']; delete obj[f + '_am_src']; }
+    // Amharic typed into the English box: keep it there until the English translation succeeds (never blank a field).
+    if (en && hasAmharic(en)) {
+      if (!hasAmharic(am)) { obj[f + '_am'] = am = en; delete obj[f + '_am_auto']; delete obj[f + '_am_src']; }
+      if (am === en) { jobs.push({ obj, f, dir: 'am2en', text: am }); return; }
+    }
     if (en && !am) jobs.push({ obj, f, dir: 'en2am', text: en });
     else if (en && am && auto !== undefined && am === auto && src !== en) jobs.push({ obj, f, dir: 'en2am', text: en });
     else if (!en && am) jobs.push({ obj, f, dir: 'am2en', text: am });

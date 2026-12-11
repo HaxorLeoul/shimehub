@@ -355,7 +355,7 @@ function weddingSite(){
     rsvpForm: { name:'', email:'', phone:'', attending:'', guestCount:1, message:'' }, rsvpSent:false, rsvpError:'',
     gbForm: { name:'', message:'' }, guestMessages: [],
 
-    tx(o,f){ if(!o) return ''; const a=o[f+'_am']; return this.lang==='am' && a ? a : (o[f] ?? ''); },
+    tx(o,f){ if(!o) return ''; const a=o[f+'_am']; return this.lang==='am' ? (a || o[f] || '') : (o[f] || a || ''); },
     dict: {
       story:{en:'Our Story',am:'ታሪካችን'}, schedule:{en:'Schedule',am:'መርሃግብር'}, gallery:{en:'Gallery',am:'ፎቶዎች'}, rsvp:{en:'RSVP',am:'ማረጋገጫ'}, registry:{en:'Registry',am:'ስጦታ'},
       stay:{en:'Where to Stay',am:'የማረፊያ ስፍራ'}, whereToStay:{en:'Where to Stay',am:'የማረፊያ ስፍራ'},

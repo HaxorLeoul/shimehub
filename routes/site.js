@@ -37,17 +37,28 @@ function persistTranslations(userId, c) {
 }
 
 // ---- Public: fetch a couple's published content by slug (no auth) ----
-router.get('/public/:slug', async (req, res) => {
+const filling = new Set();
+router.get('/public/:slug', (req, res) => {
   const user = getUserBySlug(req.params.slug);
   if (!user) return res.status(404).json({ error: 'This wedding site does not exist.' });
   if (user.plan_status !== 'active') {
     return res.status(403).json({ error: 'This site is not currently active.' });
   }
-  const row = db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(user.id);
-  const content = parseContent(row);
-  // Older sites: fill any missing English/Amharic side automatically (once; saved afterwards).
-  try { if (await fillTranslations(content)) persistTranslations(user.id, content); } catch (e) { console.error('auto-translate', e.message); }
+  const content = parseContent(db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(user.id));
+  // Always answer immediately with what is stored; never wait for, or depend on, translation.
   res.json({ content, plan: user.plan });
+
+  // In the background, fill in missing translations (additive only), then save.
+  if (!content || filling.has(user.id)) return;
+  filling.add(user.id);
+  (async () => {
+    try {
+      await fillTranslations(parseContent(db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(user.id))); // warms the cache
+      const fresh = parseContent(db.prepare('SELECT * FROM site_content WHERE user_id = ?').get(user.id));
+      if (await fillTranslations(fresh)) persistTranslations(user.id, fresh); // cached, so no interleaving with other writes
+    } catch (e) { console.error('auto-translate', e.message); }
+    finally { filling.delete(user.id); }
+  })();
 });
 
 // ---- Public: submit RSVP ----
